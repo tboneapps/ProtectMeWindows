@@ -1,5 +1,6 @@
 (() => {
   const STYLE_ID = 'protectme-safe-browsing-style';
+  const IMG_VID_STYLE_ID = 'protectme-block-img-vid-style';
   const OVERLAY_ID = 'protectme-block-overlay';
 
   function normalizeDomain(raw) {
@@ -12,17 +13,24 @@
     return s;
   }
 
+  function normalizePageUrl(raw) {
+    return (raw || '').trim().toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/^www\./, '')
+      .replace(/\/+$/, '');
+  }
+
   function isWhitelisted(url, host, list) {
     if (!Array.isArray(list) || list.length === 0) return false;
     const normHost = normalizeDomain(host);
-    const normUrl = (url || '').trim().toLowerCase().replace(/\/+$/, '');
+    const normUrl = normalizePageUrl(url);
     for (const item of list) {
       if (!item || !item.value) continue;
       if (item.scope === 'WholeWebsite') {
         const d = normalizeDomain(item.value);
         if (d && (normHost === d || normHost.endsWith('.' + d))) return true;
       } else if (item.scope === 'SpecificWebpage') {
-        const target = item.value.trim().toLowerCase().replace(/\/+$/, '');
+        const target = normalizePageUrl(item.value);
         if (target && normUrl === target) return true;
       }
     }
@@ -103,12 +111,63 @@
     document.getElementById('pm-allow-page')?.addEventListener('click', () => submit('SpecificWebpage'));
   }
 
+  function setBlockImageVideoTabs(active) {
+    const existing = document.getElementById(IMG_VID_STYLE_ID);
+    if (active) {
+      if (!existing) {
+        const style = document.createElement('style');
+        style.id = IMG_VID_STYLE_ID;
+        style.textContent = `
+          a[href*="udm=2"], a[href*="udm=7"], a[href*="udm=39"], a[href*="tbm=isch"], a[href*="tbm=vid"],
+          a[href*="/imghp"], a[href*="/videohp"], a[href*="/images/search"], a[href*="/videos/search"],
+          a[href*="iax=images"], a[href*="iax=videos"], a[href*="ia=images"], a[href*="ia=videos"],
+          a[href*="t=images"], a[href*="t=videos"], a[href*="cat=images"], a[href*="cat=videos"],
+          a[href*="search.brave.com/images"], a[href*="search.brave.com/videos"],
+          a[href*="images.search.yahoo.com"], a[href*="video.search.yahoo.com"],
+          a[href*="bing.com/images"], a[href*="bing.com/videos"],
+          a[href*="yandex.com/images"], a[href*="yandex.com/video"], a[href*="yandex.ru/images"], a[href*="yandex.ru/video"],
+          a[href*="ecosia.org/images"], a[href*="ecosia.org/videos"],
+          a[href*="image.baidu.com"], a[href*="v.baidu.com"],
+          a[href*="/imagenes"], a[href*="/fotos"], a[href*="/bilder"], a[href*="/immagini"], a[href*="/afbeeldingen"], a[href*="/obrazy"],
+          div[role="listitem"]:has(a[href*="udm=2"]), div[role="listitem"]:has(a[href*="udm=7"]), div[role="listitem"]:has(a[href*="udm=39"]),
+          div[role="listitem"]:has(a[href*="tbm=isch"]), div[role="listitem"]:has(a[href*="tbm=vid"]),
+          li:has(a[href*="/images/search"]), li:has(a[href*="/videos/search"]),
+          li:has(a[href*="iax=images"]), li:has(a[href*="iax=videos"]) {
+            display: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      // Also hide JS-rendered Videos / Short videos / Images tabs on search engines across languages
+      const host = (location.hostname || '').toLowerCase();
+      if (/google\.|bing\.|duckduckgo\.|brave\.|yahoo\.|yandex\.|ecosia\.|qwant\.|startpage\.|baidu\./.test(host)) {
+        const blockedTabLabels = new Set([
+          'images', 'videos', 'short videos', 'video', 'image',
+          'imágenes', 'imagenes', 'vídeos', 'videos cortos',
+          'bilder', 'vidéos', 'immagini', 'afbeeldingen', 'obrazy', 'filmy',
+          '画像', '動画', 'ショート動画', '이미지', '동영상', 'صور', 'فيديو'
+        ]);
+        document.querySelectorAll('a, [role="tab"], [role="listitem"], [role="menuitem"]').forEach(el => {
+          const txt = (el.innerText || el.textContent || '').trim().toLowerCase();
+          if (blockedTabLabels.has(txt)) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
   function applyStatus(status) {
     if (!status || !status.locked) {
       setSafeBrowsingActive(false);
+      setBlockImageVideoTabs(false);
       removeBlockOverlay();
       return;
     }
+
+    setBlockImageVideoTabs(!!status.blockImageVideo);
 
     const host = location.hostname || '';
     const url = location.href || '';

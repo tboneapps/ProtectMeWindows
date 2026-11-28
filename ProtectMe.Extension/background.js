@@ -8,6 +8,40 @@ let cachedStatus = {
   whitelist: []
 };
 
+function normalizeDomain(raw) {
+  let s = (raw || '').trim().toLowerCase();
+  s = s.replace(/^https?:\/\//, '').replace(/^www\./, '');
+  const slash = s.indexOf('/');
+  if (slash >= 0) s = s.slice(0, slash);
+  const colon = s.indexOf(':');
+  if (colon >= 0) s = s.slice(0, colon);
+  return s;
+}
+
+function normalizePageUrl(raw) {
+  return (raw || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/+$/, '');
+}
+
+function isWhitelisted(url, host, list) {
+  if (!Array.isArray(list) || list.length === 0) return false;
+  const normHost = normalizeDomain(host);
+  const normUrl = normalizePageUrl(url);
+  for (const item of list) {
+    if (!item || !item.value) continue;
+    if (item.scope === 'WholeWebsite') {
+      const d = normalizeDomain(item.value);
+      if (d && (normHost === d || normHost.endsWith('.' + d))) return true;
+    } else if (item.scope === 'SpecificWebpage') {
+      const target = normalizePageUrl(item.value);
+      if (target && normUrl === target) return true;
+    }
+  }
+  return false;
+}
+
 async function pollStatus() {
   try {
     const res = await fetch('http://127.0.0.1:8787/api/status', { cache: 'no-store' });
@@ -15,10 +49,31 @@ async function pollStatus() {
       cachedStatus = await res.json();
     }
   } catch {
-    // ProtectMe service not running — leave protection off
     cachedStatus = { locked: false, safeBrowsing: false, whitelistOnly: false, blockPorn: false, blockImageVideo: false, hasPassword: false, whitelist: [] };
   }
 }
+
+function checkAndRedirectTab(tabId, url) {
+  if (!url || !url.startsWith('http://') && !url.startsWith('https://')) return;
+  if (!cachedStatus.locked || !cachedStatus.whitelistOnly || cachedStatus.safeBrowsing) return;
+  try {
+    const parsed = new URL(url);
+    const domain = normalizeDomain(parsed.hostname);
+    if (!domain || domain === '127.0.0.1' || domain === 'localhost') return;
+    if (isWhitelisted(url, parsed.hostname, cachedStatus.whitelist)) return;
+
+    const blockedPage = chrome.runtime.getURL('blocked.html') +
+      '?domain=' + encodeURIComponent(domain) +
+      '&url=' + encodeURIComponent(url) +
+      '&pw=' + (cachedStatus.hasPassword ? '1' : '0');
+    chrome.tabs.update(tabId, { url: blockedPage });
+  } catch {}
+}
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  const url = changeInfo.url || tab?.url;
+  if (url) checkAndRedirectTab(tabId, url);
+});
 
 pollStatus();
 setInterval(pollStatus, 1500);

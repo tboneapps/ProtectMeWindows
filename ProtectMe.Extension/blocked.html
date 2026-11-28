@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Blocked — ProtectMe</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(circle at top, #1F190D 0%, #090909 65%);
+      color: #F3E7C4;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .card {
+      width: 430px; max-width: 92vw;
+      background: #14120E;
+      border: 1.5px solid #D4AF37;
+      border-radius: 22px;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.85);
+    }
+    .logo { width: 64px; height: 64px; margin-bottom: 12px; }
+    .tag { font-size: 12px; letter-spacing: 3px; color: #D4AF37; font-weight: 800; margin-bottom: 10px; }
+    .domain { font-size: 22px; font-weight: 700; color: #FFF8E7; margin-bottom: 8px; word-break: break-word; }
+    .sub { font-size: 13px; color: #A89F8D; margin-bottom: 22px; }
+    input {
+      width: 100%; box-sizing: border-box;
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid #3A311E; background: #0A0A0A;
+      color: #F3E7C4; font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: #D4AF37; }
+    .err { color: #F87171; font-size: 12px; min-height: 18px; margin-bottom: 10px; }
+    .btn-gold {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #C59B27, #F3D98B, #C59B27);
+      color: #0A0A0A; font-weight: 800; font-size: 14px; cursor: pointer; margin-bottom: 10px;
+    }
+    .btn-outline {
+      width: 100%; padding: 12px; border: 1px solid #D4AF37; border-radius: 14px;
+      background: transparent; color: #F3D98B; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="icon.png" alt="ProtectMe" />
+    <div class="tag">PROTECTME · SITE BLOCKED</div>
+    <div class="domain" id="domainText"></div>
+    <div class="sub">This website is not on your whitelist.</div>
+    <input id="pwInput" type="password" placeholder="Enter Master Password / PIN" style="display:none;" />
+    <div class="err" id="errText"></div>
+    <button class="btn-gold" id="allowSiteBtn">Allow Whole Website</button>
+    <button class="btn-outline" id="allowPageBtn">Allow This Webpage Only</button>
+  </div>
+  <script src="blocked.js"></script>
+</body>
+</html>

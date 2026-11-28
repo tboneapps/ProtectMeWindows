@@ -263,6 +263,14 @@ public sealed class WhitelistProxyWorker : BackgroundService
         if ((d == "jw-cdn.org" || d.EndsWith(".jw-cdn.org")) && HasSite("jw.org"))
             return true;
 
+        // Allow image-only asset subdomains (e.g. upload.wikimedia.org, media.newyorker.com, i.guim.co.uk)
+        // so whitelisted pages (like Google Search) render embedded photos cleanly, while clicking any
+        // link to the actual website (newyorker.com, theguardian.com, wikipedia.org) remains strictly blocked!
+        if (d.StartsWith("upload.") || d.StartsWith("media.") || d.StartsWith("images.") ||
+            d.StartsWith("img.") || d.StartsWith("i.") || d.StartsWith("static.") ||
+            d.StartsWith("cdn.") || d.StartsWith("assets.") || d.StartsWith("thumbs."))
+            return true;
+
         return false;
     }
 
