@@ -6,7 +6,7 @@ namespace ProtectMe.Core;
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "1.0.12";
+    public const string CurrentVersion = "1.0.13";
     private const string LatestReleaseApi = "https://api.github.com/repos/tboneapps/ProtectMeWindows/releases/latest";
 
     private static readonly HttpClient Http = CreateClient();

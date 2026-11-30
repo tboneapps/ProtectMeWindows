@@ -235,8 +235,12 @@ public sealed class WhitelistProxyWorker : BackgroundService
             (SecurityHelper.NormalizeDomain(w.Value).StartsWith(brand + ".", StringComparison.OrdinalIgnoreCase)
              || SecurityHelper.NormalizeDomain(w.Value).Contains("." + brand + ".", StringComparison.OrdinalIgnoreCase)));
 
-        // Google (all countries/languages: google.com, google.co.uk, google.fr, etc.)
-        if ((d == "gstatic.com" || d.EndsWith(".gstatic.com") || d == "googleusercontent.com" || d.EndsWith(".googleusercontent.com")) && HasBrand("google"))
+        // Google (all countries/languages/apps: google.com, play.google.com, chrome.google.com, google.co.uk, etc.)
+        if ((d == "gstatic.com" || d.EndsWith(".gstatic.com")
+             || d == "googleusercontent.com" || d.EndsWith(".googleusercontent.com")
+             || d == "googleapis.com" || d.EndsWith(".googleapis.com")
+             || d == "accounts.google.com" || d.EndsWith(".clients6.google.com") || d.EndsWith(".clients2.google.com"))
+            && HasBrand("google"))
             return true;
 
         // Bing (all regions)
