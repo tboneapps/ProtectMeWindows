@@ -236,7 +236,31 @@ public partial class MainWindow : Window
 
     private async void CheckForNewBlockedSitePopup()
     {
-        if (_showingBlockPopup || !_config.IsProtectionLocked || !_config.WhitelistOnlyWebsites || _config.SafeBrowsingEnabled) return;
+        if (_showingBlockPopup || !_config.IsProtectionLocked) return;
+
+        // 1. Check if a blocked App was just launched -> show "App Blocked — You Are Protected" popup (works from Desktop/Start Menu too!)
+        var appBlock = _config.RecentBlocked.FirstOrDefault(e =>
+            e.Kind == "App" &&
+            e.TimestampUtc > _lastNotifiedBlockUtc &&
+            (!_dismissedDomains.TryGetValue("app:" + e.Target, out var aUntil) || aUntil <= DateTime.UtcNow));
+        if (appBlock != null)
+        {
+            _lastNotifiedBlockUtc = appBlock.TimestampUtc;
+            _showingBlockPopup = true;
+            try
+            {
+                new ProtectedPopup(appBlock.Target).ShowDialog();
+                _dismissedDomains["app:" + appBlock.Target] = DateTime.UtcNow.AddSeconds(5);
+            }
+            finally
+            {
+                _lastNotifiedBlockUtc = DateTime.UtcNow;
+                _showingBlockPopup = false;
+            }
+            return;
+        }
+
+        if (!_config.WhitelistOnlyWebsites || _config.SafeBrowsingEnabled) return;
         string browserTitle = GetForegroundBrowserTitle();
         if (string.IsNullOrEmpty(browserTitle)) return;
 

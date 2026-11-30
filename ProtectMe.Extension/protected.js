@@ -1,7 +1,11 @@
 document.getElementById('goBackBtn')?.addEventListener('click', () => {
-  if (history.length > 1) {
-    history.back();
+  if (chrome?.tabs?.getCurrent) {
+    chrome.tabs.getCurrent((tab) => {
+      if (tab?.id) {
+        chrome.tabs.update(tab.id, { url: 'chrome://newtab' });
+      }
+    });
   } else {
-    window.close();
+    window.location.href = 'about:blank';
   }
 });

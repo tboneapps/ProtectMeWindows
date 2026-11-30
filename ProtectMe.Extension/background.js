@@ -42,11 +42,14 @@ function isWhitelisted(url, host, list) {
   return false;
 }
 
+let statusLoaded = false;
+
 async function pollStatus() {
   try {
     const res = await fetch('http://127.0.0.1:8787/api/status', { cache: 'no-store' });
     if (res.ok) {
       cachedStatus = await res.json();
+      statusLoaded = true;
     }
   } catch {
     cachedStatus = { locked: false, safeBrowsing: false, whitelistOnly: false, blockPorn: false, blockImageVideo: false, hasPassword: false, whitelist: [] };
@@ -92,9 +95,11 @@ function checkAndRedirectTab(tabId, url) {
   } catch {}
 }
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   const url = changeInfo.url || tab?.url;
-  if (url) checkAndRedirectTab(tabId, url);
+  if (!url) return;
+  if (!statusLoaded) await pollStatus();
+  checkAndRedirectTab(tabId, url);
 });
 
 pollStatus();

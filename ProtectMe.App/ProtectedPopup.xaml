@@ -12,18 +12,20 @@
         </Border.Effect>
         <StackPanel HorizontalAlignment="Center">
             <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="64" Height="64" Margin="0,0,0,12"/>
-            <TextBlock Text="P R O T E C T M E   ·   P O R N O G R A P H Y   B L O C K E R"
+            <TextBlock x:Name="EyebrowText"
+                       Text="P R O T E C T M E   ·   P O R N O G R A P H Y   B L O C K E R"
                        Foreground="{StaticResource GoldBrush}" FontSize="9.5" FontWeight="ExtraBold"
                        HorizontalAlignment="Center" Margin="0,0,0,8"/>
             <TextBlock Text="You Are Protected"
                        Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource CinzelFont}"
                        FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-            <TextBlock Text="This website is blocked by ProtectMe.&#x0a;Stay focused and keep moving forward."
+            <TextBlock x:Name="SubtitleText"
+                       Text="This website is blocked by ProtectMe.&#x0a;Stay focused and keep moving forward."
                        Foreground="#CFC5B0" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16"/>
             <Border Background="#1D180F" BorderBrush="#5C4A22" BorderThickness="1" CornerRadius="14" Padding="14,6" HorizontalAlignment="Center" Margin="0,0,0,20">
                 <TextBlock Text="🛡️  Protection Active" Foreground="{StaticResource GoldLightBrush}" FontSize="11.5" FontWeight="Bold"/>
             </Border>
-            <Button Content="Go Back Safely" Style="{StaticResource GoldButton}" Width="280" Padding="0,12" FontSize="14" Click="Close_Click"/>
+            <Button x:Name="ActionBtn" Content="Go Back Safely" Style="{StaticResource GoldButton}" Width="280" Padding="0,12" FontSize="14" Click="Close_Click"/>
         </StackPanel>
     </Border>
 </Window>
