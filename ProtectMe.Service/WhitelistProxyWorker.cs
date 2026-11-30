@@ -94,6 +94,14 @@ public sealed class WhitelistProxyWorker : BackgroundService
                     string host = hostPort[0];
                     int port = hostPort.Length > 1 && int.TryParse(hostPort[1], out int p) ? p : 443;
 
+                    if (cfg.IsProtectionLocked && cfg.BlockPornEnabled && IsUnsafeOrAdultHost(host))
+                    {
+                        string domain = SecurityHelper.NormalizeDomain(host);
+                        _state.RecordBlockedEvent("Porn", $"https://{host}", domain);
+                        await SendBlockedHtmlResponseAsync(stream, $"https://{host}", domain, cfg.IsProtectionLocked, ct);
+                        return;
+                    }
+
                     bool isWhitelisted = IsInternalProtectMeHost(host)
                         || SecurityHelper.IsUrlWhitelisted(string.Empty, host, cfg.WebsiteWhitelist)
                         || IsCompanionCdnAllowed(host, cfg.WebsiteWhitelist);

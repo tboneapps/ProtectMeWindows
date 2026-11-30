@@ -240,6 +240,28 @@ public partial class MainWindow : Window
         string browserTitle = GetForegroundBrowserTitle();
         if (string.IsNullOrEmpty(browserTitle)) return;
 
+        // Check if Pornography Blocker intercepted a site in a non-extension browser -> show "You Are Protected" popup (no whitelist option!)
+        var pornBlock = _config.RecentBlocked.FirstOrDefault(e =>
+            e.Kind == "Porn" &&
+            e.TimestampUtc > _lastNotifiedBlockUtc &&
+            (!_dismissedDomains.TryGetValue(e.Domain, out var pUntil) || pUntil <= DateTime.UtcNow));
+        if (pornBlock != null)
+        {
+            _lastNotifiedBlockUtc = pornBlock.TimestampUtc;
+            _showingBlockPopup = true;
+            try
+            {
+                new ProtectedPopup().ShowDialog();
+                _dismissedDomains[pornBlock.Domain] = DateTime.UtcNow.AddMinutes(5);
+            }
+            finally
+            {
+                _lastNotifiedBlockUtc = DateTime.UtcNow;
+                _showingBlockPopup = false;
+            }
+            return;
+        }
+
         // Filter out background APIs/CDNs and already-whitelisted/dismissed domains FIRST so they never shadow the real site!
         var newest = _config.RecentBlocked.FirstOrDefault(e =>
             e.Kind == "Website" &&

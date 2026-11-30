@@ -53,13 +53,35 @@ async function pollStatus() {
   }
 }
 
+function isAdultUrl(domain, url) {
+  if (!domain || domain === 'jw.org' || domain.endsWith('.jw.org')) return false;
+  const adultTokens = [
+    'porn', 'xxx', 'xvideos', 'xnxx', 'xhamster', 'redtube', 'youporn', 'tube8',
+    'spankbang', 'brazzers', 'onlyfans', 'chaturbate', 'stripchat', 'bongacams',
+    'cam4', 'livejasmin', 'myfreecams', 'hentai', 'rule34', 'nhentai', 'hanime',
+    'fapello', 'erome', 'eporner', 'tnaflix', 'motherless', 'beeg', 'txxx',
+    'hclips', 'upornia', 'drtuber', 'sex.com', 'nsfw', 'adultfriendfinder'
+  ];
+  const d = domain.toLowerCase();
+  const u = (url || '').toLowerCase();
+  return adultTokens.some(t => d.includes(t) || (u.includes('q=') && u.includes(t)));
+}
+
 function checkAndRedirectTab(tabId, url) {
-  if (!url || !url.startsWith('http://') && !url.startsWith('https://')) return;
-  if (!cachedStatus.locked || !cachedStatus.whitelistOnly || cachedStatus.safeBrowsing) return;
+  if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) return;
+  if (!cachedStatus.locked) return;
   try {
     const parsed = new URL(url);
     const domain = normalizeDomain(parsed.hostname);
     if (!domain || domain === '127.0.0.1' || domain === 'localhost') return;
+
+    // Pornography Blocker ALWAYS takes priority — never offer whitelist buttons!
+    if (cachedStatus.blockPorn && isAdultUrl(domain, url)) {
+      chrome.tabs.update(tabId, { url: chrome.runtime.getURL('protected.html') });
+      return;
+    }
+
+    if (!cachedStatus.whitelistOnly || cachedStatus.safeBrowsing) return;
     if (isWhitelisted(url, parsed.hostname, cachedStatus.whitelist)) return;
 
     const blockedPage = chrome.runtime.getURL('blocked.html') +

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You Are Protected — ProtectMe</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(circle at top, #231C0E 0%, #090909 62%);
+      color: #F3E7C4;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .card {
+      width: 450px; max-width: 92vw;
+      background: #14120E;
+      border: 1.5px solid #D4AF37;
+      border-radius: 24px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 28px 72px rgba(0,0,0,0.88), 0 0 50px rgba(212,175,55,0.12);
+    }
+    .logo {
+      width: 82px; height: 82px; margin-bottom: 16px;
+      filter: drop-shadow(0 0 18px rgba(212,175,55,0.55));
+    }
+    .tag {
+      font-size: 11px; letter-spacing: 3px; color: #D4AF37;
+      font-weight: 800; margin-bottom: 12px;
+    }
+    .title {
+      font-size: 28px; font-weight: 800;
+      background: linear-gradient(90deg, #D4AF37, #FFF2C2, #D4AF37);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .sub {
+      font-size: 14px; color: #CFC5B0; line-height: 1.55;
+      margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-block; padding: 7px 16px; border-radius: 999px;
+      background: #1D180F; border: 1px solid #5C4A22;
+      color: #F3D98B; font-size: 12px; font-weight: 700;
+      margin-bottom: 26px;
+    }
+    .btn-gold {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #C59B27, #F3D98B, #C59B27);
+      color: #0A0A0A; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="icon.png" alt="ProtectMe" />
+    <div class="tag">PROTECTME · PORNOGRAPHY BLOCKER</div>
+    <div class="title">You Are Protected</div>
+    <div class="sub">This website is blocked by ProtectMe.<br/>Stay focused and keep moving forward.</div>
+    <div class="pill">🛡️ Protection Active</div>
+    <button class="btn-gold" id="goBackBtn">Go Back Safely</button>
+  </div>
+  <script src="protected.js"></script>
+</body>
+</html>
