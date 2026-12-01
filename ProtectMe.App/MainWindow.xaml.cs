@@ -118,11 +118,28 @@ public partial class MainWindow : Window
 
     private async void UpdateNowBtn_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_pendingUpdateUrl)) return;
         UpdateNowBtn.IsEnabled = false;
-        UpdateNowBtn.Content = "Downloading...";
+        UpdateNowBtn.Content = "Checking...";
         UpdateProgressBar.Visibility = Visibility.Visible;
         UpdateProgressText.Visibility = Visibility.Visible;
+        UpdateProgressText.Text = "Fetching latest release...";
+
+        // Always re-fetch the latest release URL right before downloading so a deleted older release never causes a 404!
+        var (available, latestVer, freshUrl) = await UpdateService.CheckForUpdateAsync();
+        if (available && !string.IsNullOrWhiteSpace(freshUrl))
+        {
+            _pendingUpdateUrl = freshUrl;
+            UpdateBannerText.Text = $"Update v{latestVer} is ready";
+        }
+        if (string.IsNullOrWhiteSpace(_pendingUpdateUrl))
+        {
+            UpdateNowBtn.Content = "Update Now";
+            UpdateNowBtn.IsEnabled = true;
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
+            UpdateProgressText.Visibility = Visibility.Collapsed;
+            return;
+        }
+        UpdateNowBtn.Content = "Downloading...";
 
         var progress = new Progress<(long Downloaded, long Total)>(p =>
         {
