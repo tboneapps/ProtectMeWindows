@@ -645,27 +645,42 @@ public partial class MainWindow : Window
         BlockImagesPillText.Foreground = imgOn ? new SolidColorBrush(Color.FromRgb(10, 10, 10)) : (Brush)FindResource("MutedBrush");
     }
 
+    private bool IsRuleLockActive() => _config.IsProtectionLocked || _config.HasPassword;
+    private string RuleUntilText() => _config.IsProtectionLocked ? "Protection is turned off" : "your Password or PIN is removed";
+
     private async void SafeBrowsingCard_Click(object sender, MouseButtonEventArgs e)
     {
-        bool turningOff = _config.SafeBrowsingEnabled;
-        if (turningOff && _config.IsProtectionLocked)
+        // Matches Tbone Browser Android (SettingsPage.java):
+        // Safe Browsing loosens Whitelist Only -> while Protection/Password is active:
+        // - OFF = LOCKED OFF (cannot turn ON)
+        // - ON = can turn OFF with an Agree warning popup (once off, stays locked off)
+        if (IsRuleLockActive())
         {
-            new ToggleToastDialog("Safe Browsing: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
-            return;
-        }
-        string? pw = null;
-        if (turningOff && _config.HasPassword)
-        {
-            pw = PromptPassword("Turn Off Safe Browsing", "Enter your Master Password or PIN to turn off Safe Browsing.");
-            if (pw == null) return;
-            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            if (!_config.SafeBrowsingEnabled)
             {
-                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                new ToggleToastDialog("Safe Browsing: Locked off", $"Cannot be turned on until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
+            var confirm = MessageBox.Show(
+                $"Turn off Safe Browsing?\n\nOnce turned off, you won't be able to turn it back on until {RuleUntilText()}.",
+                "Turn Off Safe Browsing",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            string? pw = _config.IsProtectionLocked && _config.HasPassword
+                ? PromptPassword("Turn Off Safe Browsing", "Enter your Master Password or PIN to confirm.")
+                : null;
+            if (_config.IsProtectionLocked && _config.HasPassword && pw == null) return;
+
+            _config.SafeBrowsingEnabled = false;
+            await PushConfigAsync(pw);
+            new ToggleToastDialog("Safe Browsing: Locked off", $"Locked off until {RuleUntilText()}.") { Owner = this }.Show();
+            return;
         }
+
         _config.SafeBrowsingEnabled = !_config.SafeBrowsingEnabled;
-        await PushConfigAsync(pw);
+        await PushConfigAsync();
 
         string title = _config.SafeBrowsingEnabled ? "Safe Browsing: On" : "Safe Browsing: Off";
         string body = _config.SafeBrowsingEnabled
@@ -676,25 +691,31 @@ public partial class MainWindow : Window
 
     private async void BlockPornCard_Click(object sender, MouseButtonEventArgs e)
     {
-        bool turningOff = _config.BlockPornEnabled;
-        if (turningOff && _config.IsProtectionLocked)
+        // Tightens protection -> while Protection/Password is active:
+        // - ON = LOCKED ON (cannot turn OFF)
+        // - OFF = can turn ON with an Agree warning popup (once on, stays locked on)
+        if (IsRuleLockActive())
         {
-            new ToggleToastDialog("Pornography Blocker: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
-            return;
-        }
-        string? pw = null;
-        if (turningOff && _config.HasPassword)
-        {
-            pw = PromptPassword("Turn Off Pornography Blocker", "Enter your Master Password or PIN to turn off Pornography Blocker.");
-            if (pw == null) return;
-            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            if (_config.BlockPornEnabled)
             {
-                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                new ToggleToastDialog("Pornography Blocker: Locked on", $"Cannot be turned off until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
+            var confirm = MessageBox.Show(
+                $"Turn on Pornography Blocker?\n\nOnce turned on, you won't be able to turn it off until {RuleUntilText()}.",
+                "Turn On Pornography Blocker",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            _config.BlockPornEnabled = true;
+            await PushConfigAsync();
+            new ToggleToastDialog("Pornography Blocker: Locked on", $"Locked on until {RuleUntilText()}.") { Owner = this }.Show();
+            return;
         }
+
         _config.BlockPornEnabled = !_config.BlockPornEnabled;
-        await PushConfigAsync(pw);
+        await PushConfigAsync();
 
         string title = _config.BlockPornEnabled ? "Pornography Blocker: On" : "Pornography Blocker: Off";
         string body = _config.BlockPornEnabled
@@ -705,25 +726,32 @@ public partial class MainWindow : Window
 
     private async void BlockImagesCard_Click(object sender, MouseButtonEventArgs e)
     {
-        bool turningOff = _config.BlockImageVideoSearch;
-        if (turningOff && _config.IsProtectionLocked)
+        // Matches Tbone Browser Android (SettingsPage.java):
+        // Tightens protection -> while Protection/Password is active:
+        // - ON = LOCKED ON (cannot turn OFF)
+        // - OFF = can turn ON with an Agree warning popup (once on, stays locked on)
+        if (IsRuleLockActive())
         {
-            new ToggleToastDialog("Block Image & Video Search: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
-            return;
-        }
-        string? pw = null;
-        if (turningOff && _config.HasPassword)
-        {
-            pw = PromptPassword("Turn Off Block Image & Video", "Enter your Master Password or PIN to turn off Block Image & Video Search.");
-            if (pw == null) return;
-            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            if (_config.BlockImageVideoSearch)
             {
-                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                new ToggleToastDialog("Block Image & Video Search: Locked on", $"Cannot be turned off until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
+            var confirm = MessageBox.Show(
+                $"Turn on Block Image & Video Search?\n\nOnce turned on, you won't be able to turn it off until {RuleUntilText()}.",
+                "Turn On Block Image & Video",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            _config.BlockImageVideoSearch = true;
+            await PushConfigAsync();
+            new ToggleToastDialog("Block Image & Video Search: Locked on", $"Locked on until {RuleUntilText()}.") { Owner = this }.Show();
+            return;
         }
+
         _config.BlockImageVideoSearch = !_config.BlockImageVideoSearch;
-        await PushConfigAsync(pw);
+        await PushConfigAsync();
 
         string title = _config.BlockImageVideoSearch ? "Block Image & Video Search: On" : "Block Image & Video Search: Off";
         string body = _config.BlockImageVideoSearch
