@@ -404,9 +404,21 @@ public partial class MainWindow : Window
         WhitelistPagesControl.ItemsSource = null;
         WhitelistPagesControl.ItemsSource = specificPages;
 
-        PasswordStatusPillText.Text = _config.HasPassword ? "ACTIVE" : "OFF";
-        PasswordStatusPillText.Foreground = (Brush)FindResource(_config.HasPassword ? "GoldLightBrush" : "MutedBrush");
-        PasswordStatusPill.BorderBrush = (Brush)FindResource(_config.HasPassword ? "GoldBrush" : "CardBorderBrush");
+        bool showEditForm = !_config.HasPassword || (_editingPassword && !locked);
+        PasswordActiveCard.Visibility = showEditForm ? Visibility.Collapsed : Visibility.Visible;
+        PasswordEditCard.Visibility = showEditForm ? Visibility.Visible : Visibility.Collapsed;
+        CancelChangePwBtn.Visibility = (_config.HasPassword && _editingPassword && !locked) ? Visibility.Visible : Visibility.Collapsed;
+        PasswordFormTitle.Text = _config.HasPassword ? "Change Password or PIN" : "Set Password or PIN";
+        PasswordFormSubtitle.Text = _config.HasPassword ? "Verify current key and enter a new one" : "Choose a Master Password or 4-digit PIN";
+
+        PasswordStatusPillText.Text = locked ? "PROTECTED" : "KEY ACTIVE";
+        PasswordStatusPillText.Foreground = (Brush)FindResource("GoldLightBrush");
+        PasswordStatusPill.BorderBrush = (Brush)FindResource("GoldBrush");
+        PasswordActiveTitle.Text = locked ? "Protected & Locked" : "Unlock Key Active";
+        PasswordStatusText.Text = locked
+            ? "Protection is ON. Turn off Protection on the Home screen to change your password or PIN."
+            : "Your Master Password or PIN is set. You can change it anytime while Protection is OFF.";
+        ChangePasswordBtn.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
         CurrentPwPanel.Visibility = _config.HasPassword ? Visibility.Visible : Visibility.Collapsed;
         PasswordStatusText.Text = _config.HasPassword
             ? "Active — required to unlock or uninstall."
@@ -635,14 +647,25 @@ public partial class MainWindow : Window
 
     private async void SafeBrowsingCard_Click(object sender, MouseButtonEventArgs e)
     {
-        // Can turn ON anytime; CANNOT turn OFF while Protection is ON
-        if (_config.SafeBrowsingEnabled && _config.IsProtectionLocked)
+        bool turningOff = _config.SafeBrowsingEnabled;
+        if (turningOff && _config.IsProtectionLocked)
         {
-            new ToggleToastDialog("Safe Browsing: Locked on", "Cannot be turned off while Protection is ON.").Show();
+            new ToggleToastDialog("Safe Browsing: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
             return;
         }
+        string? pw = null;
+        if (turningOff && _config.HasPassword)
+        {
+            pw = PromptPassword("Turn Off Safe Browsing", "Enter your Master Password or PIN to turn off Safe Browsing.");
+            if (pw == null) return;
+            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            {
+                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
         _config.SafeBrowsingEnabled = !_config.SafeBrowsingEnabled;
-        await PushConfigAsync();
+        await PushConfigAsync(pw);
 
         string title = _config.SafeBrowsingEnabled ? "Safe Browsing: On" : "Safe Browsing: Off";
         string body = _config.SafeBrowsingEnabled
@@ -653,13 +676,25 @@ public partial class MainWindow : Window
 
     private async void BlockPornCard_Click(object sender, MouseButtonEventArgs e)
     {
-        if (_config.BlockPornEnabled && _config.IsProtectionLocked)
+        bool turningOff = _config.BlockPornEnabled;
+        if (turningOff && _config.IsProtectionLocked)
         {
-            new ToggleToastDialog("Pornography Blocker: Locked on", "Cannot be turned off while Protection is ON.").Show();
+            new ToggleToastDialog("Pornography Blocker: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
             return;
         }
+        string? pw = null;
+        if (turningOff && _config.HasPassword)
+        {
+            pw = PromptPassword("Turn Off Pornography Blocker", "Enter your Master Password or PIN to turn off Pornography Blocker.");
+            if (pw == null) return;
+            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            {
+                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
         _config.BlockPornEnabled = !_config.BlockPornEnabled;
-        await PushConfigAsync();
+        await PushConfigAsync(pw);
 
         string title = _config.BlockPornEnabled ? "Pornography Blocker: On" : "Pornography Blocker: Off";
         string body = _config.BlockPornEnabled
@@ -670,14 +705,25 @@ public partial class MainWindow : Window
 
     private async void BlockImagesCard_Click(object sender, MouseButtonEventArgs e)
     {
-        // Can turn ON anytime; CANNOT turn OFF while Protection is ON
-        if (_config.BlockImageVideoSearch && _config.IsProtectionLocked)
+        bool turningOff = _config.BlockImageVideoSearch;
+        if (turningOff && _config.IsProtectionLocked)
         {
-            new ToggleToastDialog("Block Image & Video Search: Locked on", "Cannot be turned off while Protection is ON.").Show();
+            new ToggleToastDialog("Block Image & Video Search: Locked on", "Turn protection off to change this.") { Owner = this }.Show();
             return;
         }
+        string? pw = null;
+        if (turningOff && _config.HasPassword)
+        {
+            pw = PromptPassword("Turn Off Block Image & Video", "Enter your Master Password or PIN to turn off Block Image & Video Search.");
+            if (pw == null) return;
+            if (!SecurityHelper.VerifyPassword(pw, _config.PasswordHash, _config.PasswordSalt))
+            {
+                MessageBox.Show("Incorrect password or PIN.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
         _config.BlockImageVideoSearch = !_config.BlockImageVideoSearch;
-        await PushConfigAsync();
+        await PushConfigAsync(pw);
 
         string title = _config.BlockImageVideoSearch ? "Block Image & Video Search: On" : "Block Image & Video Search: Off";
         string body = _config.BlockImageVideoSearch
@@ -870,6 +916,21 @@ public partial class MainWindow : Window
             ConfigStore.Save(_config);
         }
         await RefreshStateAsync();
+    }
+
+    private bool _editingPassword;
+
+    private void ChangePasswordBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config.IsProtectionLocked) return;
+        _editingPassword = true;
+        BindUi();
+    }
+
+    private void CancelChangePassword_Click(object sender, RoutedEventArgs e)
+    {
+        _editingPassword = false;
+        BindUi();
     }
 
     private void ModePassword_Click(object sender, RoutedEventArgs e)

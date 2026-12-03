@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ProtectMe Companion",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Instant Safe Browsing and in-tab Website Protection sync for ProtectMe on Windows.",
   "icons": {
     "128": "icon.png"

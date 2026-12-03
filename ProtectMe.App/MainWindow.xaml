@@ -229,11 +229,33 @@
                 </StackPanel>
             </Grid>
 
-            <!-- PAGE 2: PASSWORD OR PIN (Polished 24K Gold Ambience, Show/Hide Eye, Confirm Twice) -->
+            <!-- PAGE 2: PASSWORD OR PIN (3 Clean States: Set Key | Locked Shield | Active Key -> Change Password/PIN) -->
             <ScrollViewer x:Name="PasswordPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="20,6,20,16">
                 <StackPanel>
-                    <!-- 24K Gold Ambience Password / PIN Card -->
-                    <Border Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20" Margin="0,0,0,18">
+                    <!-- STATE A: PASSWORD/PIN ALREADY SET (Animated Gold Shield Card) -->
+                    <Border x:Name="PasswordActiveCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="24,28" Margin="0,8,0,18" Visibility="Collapsed">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#231D11" Offset="0"/>
+                                <GradientStop Color="#110F0B" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel HorizontalAlignment="Center">
+                            <Grid Width="116" Height="116" Margin="0,0,0,16">
+                                <Ellipse Width="116" Height="116" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.4"/>
+                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Border x:Name="PasswordStatusPill" Background="#1B1914" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="12" Padding="14,5" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                <TextBlock x:Name="PasswordStatusPillText" Text="KEY ACTIVE" Foreground="{StaticResource GoldLightBrush}" FontSize="10.5" FontWeight="ExtraBold"/>
+                            </Border>
+                            <TextBlock x:Name="PasswordActiveTitle" Text="Unlock Key Protected" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource CinzelFont}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="PasswordStatusText" Text="Your Master Password or PIN is set." Foreground="{StaticResource MutedBrush}" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="290" Margin="0,0,0,22"/>
+                            <Button x:Name="ChangePasswordBtn" Content="Change Password / PIN" Style="{StaticResource GoldButton}" Width="240" Padding="0,12" FontSize="13.5" Click="ChangePasswordBtn_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- STATE B: SET / CHANGE PASSWORD OR PIN FORM CARD -->
+                    <Border x:Name="PasswordEditCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20" Margin="0,0,0,18">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#231D11" Offset="0"/>
@@ -241,7 +263,7 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <StackPanel>
-                            <!-- Card Header + Active Status Pill -->
+                            <!-- Card Header -->
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -252,12 +274,10 @@
                                     <TextBlock Text="🔑" FontSize="17" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Unlock Key" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource ManropeFont}" FontSize="15" FontWeight="Bold"/>
-                                    <TextBlock x:Name="PasswordStatusText" Text="No password or PIN set yet." Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+                                    <TextBlock x:Name="PasswordFormTitle" Text="Set Password or PIN" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource ManropeFont}" FontSize="15" FontWeight="Bold"/>
+                                    <TextBlock x:Name="PasswordFormSubtitle" Text="Choose a Master Password or 4-digit PIN" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
                                 </StackPanel>
-                                <Border x:Name="PasswordStatusPill" Grid.Column="2" Background="#1B1914" BorderBrush="#332E24" BorderThickness="1" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                                    <TextBlock x:Name="PasswordStatusPillText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="ExtraBold"/>
-                                </Border>
+                                <Button x:Name="CancelChangePwBtn" Grid.Column="2" Content="← Back" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12" FontWeight="Bold" Cursor="Hand" Visibility="Collapsed" Click="CancelChangePassword_Click"/>
                             </Grid>
 
                             <!-- Mode Switcher: Password | PIN -->

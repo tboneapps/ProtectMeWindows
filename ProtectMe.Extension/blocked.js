@@ -1,7 +1,7 @@
 const params = new URLSearchParams(location.search);
 const rawDomain = params.get('domain') || '';
 const fullUrl = params.get('url') || '';
-const hasPw = params.get('pw') === '1';
+let hasPw = params.get('pw') === '1';
 
 function getRootDomain(host) {
   const parts = (host || '').toLowerCase().split('.').filter(Boolean);
@@ -22,8 +22,32 @@ const pwInput = document.getElementById('pwInput');
 const errText = document.getElementById('errText');
 if (hasPw) pwInput.style.display = 'block';
 
+function syncStatus() {
+  chrome.runtime.sendMessage({ type: 'get_status' }, (status) => {
+    if (chrome.runtime.lastError || !status) return;
+    if (!status.locked || !status.whitelistOnly) {
+      if (fullUrl) location.replace(fullUrl);
+      return;
+    }
+    if (status.hasPassword) {
+      hasPw = true;
+      pwInput.style.display = 'block';
+    }
+  });
+}
+
+syncStatus();
+setInterval(syncStatus, 1500);
+
 function submit(scope) {
   errText.textContent = '';
+  if (hasPw && !pwInput.value.trim()) {
+    pwInput.style.display = 'block';
+    pwInput.focus();
+    errText.textContent = 'Enter your Master Password or PIN first.';
+    return;
+  }
+
   chrome.runtime.sendMessage({
     type: 'add_whitelist',
     value: scope === 'WholeWebsite' ? wholeSiteDomain : fullUrl,
@@ -33,19 +57,18 @@ function submit(scope) {
     if (resp && resp.ok) {
       location.replace(fullUrl || ('https://' + rawDomain));
     } else {
-      errText.textContent = resp?.message || 'Incorrect password.';
+      // If a password was set after this page opened, reveal the password input cleanly
+      if (pwInput.style.display === 'none') {
+        hasPw = true;
+        pwInput.style.display = 'block';
+        pwInput.focus();
+        errText.textContent = 'Enter your Master Password or PIN to allow this site.';
+      } else {
+        errText.textContent = resp?.error || resp?.message || 'Incorrect password.';
+      }
     }
   });
 }
 
 document.getElementById('allowSiteBtn').addEventListener('click', () => submit('WholeWebsite'));
 document.getElementById('allowPageBtn').addEventListener('click', () => submit('SpecificWebpage'));
-
-// Auto-return to the website if Protection is turned OFF!
-setInterval(() => {
-  chrome.runtime.sendMessage({ type: 'get_status' }, (status) => {
-    if (!chrome.runtime.lastError && status && (!status.locked || !status.whitelistOnly)) {
-      if (fullUrl) location.replace(fullUrl);
-    }
-  });
-}, 1500);
