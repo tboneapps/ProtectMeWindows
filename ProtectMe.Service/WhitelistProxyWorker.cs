@@ -291,7 +291,11 @@ public sealed class WhitelistProxyWorker : BackgroundService
         if (string.IsNullOrWhiteSpace(host)) return false;
         string d = host.Split(':')[0].ToLowerInvariant();
         return d is "api.github.com" or "objects.githubusercontent.com" or "release-assets.githubusercontent.com" or "api.gumroad.com"
-            || d.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+                or "jw.org" or "jw-cdn.org" or "jw-api.org" or "download-a.akamaihd.net"
+            || d.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase)
+            || d.EndsWith(".jw.org", StringComparison.OrdinalIgnoreCase)
+            || d.EndsWith(".jw-cdn.org", StringComparison.OrdinalIgnoreCase)
+            || d.EndsWith(".jw-api.org", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task HandleWhitelistApiAsync(NetworkStream stream, string[] headerLines, CancellationToken ct)

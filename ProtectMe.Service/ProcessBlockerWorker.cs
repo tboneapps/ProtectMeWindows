@@ -157,9 +157,11 @@ public sealed class ProcessBlockerWorker : BackgroundService
 
     private void EnforceSystemProxy(ProtectConfig cfg)
     {
-        bool shouldEnable = cfg.IsProtectionLocked &&
-                            cfg.AntiTamper.EnforceSystemProxy &&
-                            (cfg.WhitelistOnlyWebsites || cfg.SafeBrowsingEnabled || cfg.BlockPornEnabled || cfg.BlockImageVideoSearch);
+        // ProtectMe Companion extension (published on Chrome Web Store) now handles all browser-level
+        // website blocking, Safe Browsing, Pornography Blocker, and Image/Video hiding directly inside
+        // browsers — so we keep Windows's system-wide ProxyEnable = 0 and NEVER break non-browser apps
+        // (JW Library, Microsoft Store, Spotify, Windows Update, etc.)!
+        bool shouldEnable = false;
         string proxyServer = $"127.0.0.1:{cfg.ProxyPort}";
 
         // Update all loaded user hives (works when running as LocalSystem)
@@ -173,13 +175,9 @@ public sealed class ProcessBlockerWorker : BackgroundService
                 using var key = Registry.Users.OpenSubKey($@"{sid}\Software\Microsoft\Windows\CurrentVersion\Internet Settings", writable: true);
                 if (key == null) continue;
 
-                if (shouldEnable)
-                {
-                    key.SetValue("ProxyEnable", 1, RegistryValueKind.DWord);
-                    key.SetValue("ProxyServer", proxyServer, RegistryValueKind.String);
-                    key.SetValue("ProxyOverride", "localhost;127.0.0.1;<local>", RegistryValueKind.String);
-                }
-                else if (_lastProxyEnabled)
+                var current = key.GetValue("ProxyEnable");
+                if (current is int enabled && enabled == 1 &&
+                    string.Equals(key.GetValue("ProxyServer")?.ToString(), proxyServer, StringComparison.OrdinalIgnoreCase))
                 {
                     key.SetValue("ProxyEnable", 0, RegistryValueKind.DWord);
                 }

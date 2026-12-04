@@ -661,12 +661,11 @@ public partial class MainWindow : Window
                 new ToggleToastDialog("Safe Browsing: Locked off", $"Cannot be turned on until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
-            var confirm = MessageBox.Show(
-                $"Turn off Safe Browsing?\n\nOnce turned off, you won't be able to turn it back on until {RuleUntilText()}.",
-                "Turn Off Safe Browsing",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.Yes) return;
+            var agree = new GoldAgreeDialog(
+                "Turn Off Safe Browsing?",
+                $"Once turned off, you won't be able to turn it back on until {RuleUntilText()}.",
+                "Turn Off") { Owner = this };
+            if (agree.ShowDialog() != true) return;
 
             string? pw = _config.IsProtectionLocked && _config.HasPassword
                 ? PromptPassword("Turn Off Safe Browsing", "Enter your Master Password or PIN to confirm.")
@@ -701,12 +700,11 @@ public partial class MainWindow : Window
                 new ToggleToastDialog("Pornography Blocker: Locked on", $"Cannot be turned off until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
-            var confirm = MessageBox.Show(
-                $"Turn on Pornography Blocker?\n\nOnce turned on, you won't be able to turn it off until {RuleUntilText()}.",
-                "Turn On Pornography Blocker",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.Yes) return;
+            var agree = new GoldAgreeDialog(
+                "Turn On Pornography Blocker?",
+                $"Once turned on, you won't be able to turn it off until {RuleUntilText()}.",
+                "Turn On") { Owner = this };
+            if (agree.ShowDialog() != true) return;
 
             _config.BlockPornEnabled = true;
             await PushConfigAsync();
@@ -737,12 +735,11 @@ public partial class MainWindow : Window
                 new ToggleToastDialog("Block Image & Video Search: Locked on", $"Cannot be turned off until {RuleUntilText()}.") { Owner = this }.Show();
                 return;
             }
-            var confirm = MessageBox.Show(
-                $"Turn on Block Image & Video Search?\n\nOnce turned on, you won't be able to turn it off until {RuleUntilText()}.",
-                "Turn On Block Image & Video",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.Yes) return;
+            var agree = new GoldAgreeDialog(
+                "Turn On Block Image & Video?",
+                $"Once turned on, you won't be able to turn it off until {RuleUntilText()}.",
+                "Turn On") { Owner = this };
+            if (agree.ShowDialog() != true) return;
 
             _config.BlockImageVideoSearch = true;
             await PushConfigAsync();
@@ -1537,7 +1534,7 @@ public partial class MainWindow : Window
     {
         if (_config.IsProtectionLocked)
         {
-            MessageBox.Show("Protection is currently ON. Unlock ProtectMe with your Master Password first before uninstalling.", "ProtectMe", MessageBoxButton.OK, MessageBoxImage.Warning);
+            new ToggleToastDialog("Protection is ON", "Turn off Protection first before uninstalling ProtectMe.") { Owner = this }.Show();
             return;
         }
 
@@ -1549,8 +1546,11 @@ public partial class MainWindow : Window
         }
         else
         {
-            if (MessageBox.Show("Are you sure you want to uninstall ProtectMe?", "Uninstall ProtectMe", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-                return;
+            var agree = new GoldAgreeDialog(
+                "Uninstall ProtectMe?",
+                "This will remove ProtectMe and all blocking rules from this PC.",
+                "Uninstall") { Owner = this };
+            if (agree.ShowDialog() != true) return;
         }
 
         if (_serviceRunning)
