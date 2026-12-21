@@ -455,17 +455,28 @@ public partial class MainWindow : Window
         KeyCountQrText.Text = qrCount == 0 ? "None saved" : $"{qrCount} saved";
         KeyCountBarcodeText.Text = barCount == 0 ? "None saved" : $"{barCount} saved";
 
-        MethodPasswordToggle.IsChecked = _config.PasswordUnlockEnabled && pwCount > 0;
-        MethodQrToggle.IsChecked = _config.QrUnlockEnabled && qrCount > 0;
-        MethodBarcodeToggle.IsChecked = _config.BarcodeUnlockEnabled && barCount > 0;
+        bool pwActive = _config.PasswordUnlockEnabled && pwCount > 0;
+        bool qrActive = _config.QrUnlockEnabled && qrCount > 0;
+        bool barActive = _config.BarcodeUnlockEnabled && barCount > 0;
 
-        KeyCardPassword.BorderBrush = (Brush)FindResource((_config.PasswordUnlockEnabled && pwCount > 0) ? "GoldBrush" : "CardBorderBrush");
-        KeyCardQr.BorderBrush = (Brush)FindResource((_config.QrUnlockEnabled && qrCount > 0) ? "GoldBrush" : "CardBorderBrush");
-        KeyCardBarcode.BorderBrush = (Brush)FindResource((_config.BarcodeUnlockEnabled && barCount > 0) ? "GoldBrush" : "CardBorderBrush");
+        MethodPasswordToggle.IsChecked = pwActive;
+        MethodQrToggle.IsChecked = qrActive;
+        MethodBarcodeToggle.IsChecked = barActive;
+
+        MethodPasswordStateText.Text = pwActive ? "ON" : "OFF";
+        MethodPasswordStateText.Foreground = (Brush)FindResource(pwActive ? "GoldBrush" : "MutedBrush");
+        MethodQrStateText.Text = qrActive ? "ON" : "OFF";
+        MethodQrStateText.Foreground = (Brush)FindResource(qrActive ? "GoldBrush" : "MutedBrush");
+        MethodBarcodeStateText.Text = barActive ? "ON" : "OFF";
+        MethodBarcodeStateText.Foreground = (Brush)FindResource(barActive ? "GoldBrush" : "MutedBrush");
+
+        KeyCardPassword.BorderBrush = (Brush)FindResource(pwActive ? "GoldBrush" : "CardBorderBrush");
+        KeyCardQr.BorderBrush = (Brush)FindResource(qrActive ? "GoldBrush" : "CardBorderBrush");
+        KeyCardBarcode.BorderBrush = (Brush)FindResource(barActive ? "GoldBrush" : "CardBorderBrush");
 
         PasswordStatusPillText.Text = locked ? "KEYS LOCKED" : "KEYS UNLOCKED";
         PasswordStatusPillText.Foreground = (Brush)FindResource("GoldLightBrush");
-        PasswordStatusPill.BorderBrush = (Brush)FindResource("GoldBrush");
+        KeysVaultUnlockBtn.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         PasswordStatusText.Text = locked
             ? "Keys are locked while protection is on. Turn protection off to change them."
             : "Choose which keys can turn off protection";
@@ -1029,6 +1040,11 @@ public partial class MainWindow : Window
     {
         var dlg = new WebcamScannerDialog(title, hint, filterType, confirmTwice) { Owner = this };
         return dlg.ShowDialog() == true ? dlg.ScannedValue : null;
+    }
+
+    private async void KeysVaultUnlock_Click(object sender, RoutedEventArgs e)
+    {
+        await UnlockProtectionAsync();
     }
 
     private void KeysLockedToast() =>

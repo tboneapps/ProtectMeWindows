@@ -250,92 +250,70 @@
             <!-- PAGE 2: KEYS VAULT (Exact Match to Android ProtectMe KeysTab: Multiple Passwords/PINs, QR Codes, Barcodes) -->
             <ScrollViewer x:Name="PasswordPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="20,6,20,16">
                 <StackPanel>
-                    <!-- KEYS VAULT HUB (Default View) -->
+                    <!-- KEYS VAULT HUB (Exact Pixel Match to Android ProtectMe KeysTab — without NFC) -->
                     <StackPanel x:Name="KeysVaultHub" Visibility="Visible">
-                        <!-- Vault Crest + Subtitle -->
-                        <StackPanel HorizontalAlignment="Center" Margin="0,4,0,16">
-                            <Grid Width="102" Height="102" Margin="0,0,0,10">
-                                <Ellipse Width="102" Height="102" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.8" Opacity="0.45">
-                                    <Ellipse.Triggers>
-                                        <EventTrigger RoutedEvent="Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.22" To="0.85" Duration="0:0:1.6"/>
-                                                    <DoubleAnimation Storyboard.TargetProperty="Width" From="94" To="102" Duration="0:0:1.6"/>
-                                                    <DoubleAnimation Storyboard.TargetProperty="Height" From="94" To="102" Duration="0:0:1.6"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                                <Ellipse Width="86" Height="86" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.3"/>
-                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="56" Height="56" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
-                            <Border x:Name="PasswordStatusPill" Background="#1B1914" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center" Margin="0,0,0,8">
-                                <TextBlock x:Name="PasswordStatusPillText" Text="KEYS UNLOCKED" Foreground="{StaticResource GoldLightBrush}" FontSize="10" FontWeight="ExtraBold"/>
+                        <!-- Square Rounded 24K Gold Vault Crest -->
+                        <Border Width="156" CornerRadius="24" Background="#120F0A" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1.6" Padding="16,18" HorizontalAlignment="Center" Margin="0,4,0,14">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#D4AF37" BlurRadius="26" ShadowDepth="0" Opacity="0.32"/>
+                            </Border.Effect>
+                            <StackPanel HorizontalAlignment="Center">
+                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="46" Height="46" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                <Border x:Name="PasswordStatusPill" Background="Transparent" BorderThickness="0" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                    <TextBlock x:Name="PasswordStatusPillText" Text="KEYS UNLOCKED" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource CinzelFont}" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </Border>
+                                <Button x:Name="KeysVaultUnlockBtn" Content="Unlock" Style="{StaticResource GoldButton}" Padding="24,7" FontSize="12" Visibility="Collapsed" Click="KeysVaultUnlock_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock x:Name="PasswordStatusText" Text="Choose which keys can turn off protection" Foreground="{StaticResource MutedBrush}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16"/>
+
+                        <!-- Top Row: Password | QR Code (Exact Android Square Vault Cards) -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Password Card -->
+                            <Border x:Name="KeyCardPassword" Grid.Column="0" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="14,16" Cursor="Hand" MouseLeftButtonDown="OpenPasswordsKeyList_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_password_3d.png" Width="54" Height="54" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Password" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="KeyCountPasswordText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,3,0,12"/>
+                                    <Border Height="1" Background="#252119" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="MethodPasswordToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodPasswordToggle_Click"/>
+                                    <TextBlock x:Name="MethodPasswordStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                </StackPanel>
                             </Border>
-                            <TextBlock x:Name="PasswordStatusText" Text="Choose which keys can turn off protection" Foreground="{StaticResource MutedBrush}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
 
-                        <!-- 3 Luxury Vault Cards: Passwords | QR Codes | Barcodes -->
-                        <!-- Card 1: Passwords / PINs -->
-                        <Border x:Name="KeyCardPassword" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonDown="OpenPasswordsKeyList_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
-                                    <TextBlock Text="🔑" FontSize="18" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Passwords &amp; PINs" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
-                                    <TextBlock x:Name="KeyCountPasswordText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                            <!-- QR Code Card -->
+                            <Border x:Name="KeyCardQr" Grid.Column="2" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="14,16" Cursor="Hand" MouseLeftButtonDown="OpenQrKeyList_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_qr_3d.png" Width="54" Height="54" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <TextBlock Text="QR Code" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="KeyCountQrText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,3,0,12"/>
+                                    <Border Height="1" Background="#252119" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="MethodQrToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodQrToggle_Click"/>
+                                    <TextBlock x:Name="MethodQrStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                                 </StackPanel>
-                                <CheckBox x:Name="MethodPasswordToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodPasswordToggle_Click"/>
-                            </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- Second Row: Centered Barcode Card -->
+                        <Border x:Name="KeyCardBarcode" Width="178" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="14,16" HorizontalAlignment="Center" Margin="0,0,0,16" Cursor="Hand" MouseLeftButtonDown="OpenBarcodeKeyList_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Image Source="pack://application:,,,/Assets/Images/ic_key_barcode_3d.png" Width="54" Height="54" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                <TextBlock Text="Barcode" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="KeyCountBarcodeText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,3,0,12"/>
+                                <Border Height="1" Background="#252119" Margin="0,0,0,12"/>
+                                <CheckBox x:Name="MethodBarcodeToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodBarcodeToggle_Click"/>
+                                <TextBlock x:Name="MethodBarcodeStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
                         </Border>
 
-                        <!-- Card 2: QR Codes -->
-                        <Border x:Name="KeyCardQr" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonDown="OpenQrKeyList_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
-                                    <TextBlock Text="▦" FontSize="20" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="QR Codes" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
-                                    <TextBlock x:Name="KeyCountQrText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <CheckBox x:Name="MethodQrToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodQrToggle_Click"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Card 3: Barcodes -->
-                        <Border x:Name="KeyCardBarcode" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,14" Cursor="Hand" MouseLeftButtonDown="OpenBarcodeKeyList_Click">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
-                                    <TextBlock Text="║█║" FontSize="13" FontWeight="ExtraBold" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Barcodes" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
-                                    <TextBlock x:Name="KeyCountBarcodeText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <CheckBox x:Name="MethodBarcodeToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodBarcodeToggle_Click"/>
-                            </Grid>
-                        </Border>
-
-                        <TextBlock Text="Keep your keys somewhere hard to reach." Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,2,0,12"/>
+                        <TextBlock Text="Keep your keys somewhere hard to reach." Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     </StackPanel>
 
                     <!-- KEY LIST SUB-VIEW (Manage Multiple Passwords, QR Codes, or Barcodes) -->
