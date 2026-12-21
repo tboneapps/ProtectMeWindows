@@ -17,4 +17,10 @@
     <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\Images\*.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AForge.Video.DirectShow" Version="2.2.5" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.17" />
+  </ItemGroup>
 </Project>

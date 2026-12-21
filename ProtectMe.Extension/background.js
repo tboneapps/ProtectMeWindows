@@ -25,9 +25,16 @@ function normalizePageUrl(raw) {
     .replace(/\/+$/, '');
 }
 
+function isSignInDomain(domain) {
+  return domain === 'accounts.google.com' ||
+         domain === 'appleid.apple.com' ||
+         domain === 'idmsa.apple.com';
+}
+
 function isWhitelisted(url, host, list) {
-  if (!Array.isArray(list) || list.length === 0) return false;
   const normHost = normalizeDomain(host);
+  if (isSignInDomain(normHost)) return true;
+  if (!Array.isArray(list) || list.length === 0) return false;
   const normUrl = normalizePageUrl(url);
   for (const item of list) {
     if (!item || !item.value) continue;
@@ -107,6 +114,10 @@ setInterval(pollStatus, 1500);
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'get_status') {
+    if (statusLoaded) {
+      sendResponse(cachedStatus);
+      return false;
+    }
     pollStatus().then(() => sendResponse(cachedStatus));
     return true;
   }

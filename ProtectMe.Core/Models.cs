@@ -44,6 +44,16 @@ public sealed class AntiTamperRules
     public bool RequirePasswordToUninstall { get; set; } = true;
 }
 
+public sealed class UnlockKeyEntry
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Type { get; set; } = "Password"; // "Password", "QR", "Barcode"
+    public string Label { get; set; } = string.Empty;
+    public string Hash { get; set; } = string.Empty;
+    public string Salt { get; set; } = string.Empty;
+    public DateTime AddedUtc { get; set; } = DateTime.UtcNow;
+}
+
 public sealed class ProtectConfig
 {
     public bool IsProtectionLocked { get; set; } = false;
@@ -61,9 +71,15 @@ public sealed class ProtectConfig
     public string LicenseKey { get; set; } = string.Empty;
     public string LicenseInstanceId { get; set; } = string.Empty;
 
-    // Salted PBKDF2-SHA256 hash of the master password
+    // Salted PBKDF2-SHA256 hash of the master password (legacy single-key support)
     public string PasswordHash { get; set; } = string.Empty;
     public string PasswordSalt { get; set; } = string.Empty;
+
+    // Multi-key Vault (Matches Android ProtectMe KeysTab: multiple Passwords/PINs, QR Codes, Barcodes)
+    public List<UnlockKeyEntry> UnlockKeys { get; set; } = new();
+    public bool PasswordUnlockEnabled { get; set; } = true;
+    public bool QrUnlockEnabled { get; set; } = false;
+    public bool BarcodeUnlockEnabled { get; set; } = false;
 
     // Optional timer lock (UTC). If in the future, cannot unlock even with password unless emergency override is disabled
     public DateTime? LockedUntilUtc { get; set; }
@@ -82,5 +98,17 @@ public sealed class ProtectConfig
     public List<BlockedEvent> RecentBlocked { get; set; } = new();
 
     [JsonIgnore]
-    public bool HasPassword => !string.IsNullOrWhiteSpace(PasswordHash) && !string.IsNullOrWhiteSpace(PasswordSalt);
+    public bool HasPassword => (!string.IsNullOrWhiteSpace(PasswordHash) && !string.IsNullOrWhiteSpace(PasswordSalt))
+        || UnlockKeys.Any(k => k.Type == "Password");
+
+    [JsonIgnore]
+    public bool HasActivePasswordMethod => PasswordUnlockEnabled && HasPassword;
+
+    [JsonIgnore]
+    public bool HasActiveScanMethod =>
+        (QrUnlockEnabled && UnlockKeys.Any(k => k.Type == "QR")) ||
+        (BarcodeUnlockEnabled && UnlockKeys.Any(k => k.Type == "Barcode"));
+
+    [JsonIgnore]
+    public bool HasAnyActiveKey => HasActivePasswordMethod || HasActiveScanMethod;
 }

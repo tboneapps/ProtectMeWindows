@@ -162,6 +162,10 @@ public sealed class PipeServerWorker : BackgroundService
                     c.ScheduleStart = req.Config.ScheduleStart;
                     c.ScheduleEnd = req.Config.ScheduleEnd;
                     c.WebsiteWhitelist = req.Config.WebsiteWhitelist;
+                    c.UnlockKeys = req.Config.UnlockKeys;
+                    c.PasswordUnlockEnabled = req.Config.PasswordUnlockEnabled;
+                    c.QrUnlockEnabled = req.Config.QrUnlockEnabled;
+                    c.BarcodeUnlockEnabled = req.Config.BarcodeUnlockEnabled;
                 });
                 return new PipeResponse { Success = true, Message = "Saved.", Config = _state.GetSnapshot() };
 

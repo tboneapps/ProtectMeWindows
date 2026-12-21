@@ -357,6 +357,48 @@ public partial class MainWindow : Window
         HoldHintTitle.Foreground = (Brush)FindResource(locked ? "TitleGradientBrush" : "MutedBrush");
         HoldHintSubtitle.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         HoldPillButton.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
+        HomeUnlocksWithPanel.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
+        if (locked)
+        {
+            HomeKeyBadgesStack.Children.Clear();
+            var activeBadges = new List<(string Icon, string Label)>();
+            if (_config.HasActivePasswordMethod) activeBadges.Add(("🔒", "Password"));
+            if (_config.QrUnlockEnabled && _config.UnlockKeys.Any(k => k.Type == "QR")) activeBadges.Add(("▦", "QR Code"));
+            if (_config.BarcodeUnlockEnabled && _config.UnlockKeys.Any(k => k.Type == "Barcode")) activeBadges.Add(("║█║", "Barcode"));
+
+            if (activeBadges.Count == 0)
+            {
+                HomeUnlocksWithLabel.Visibility = Visibility.Collapsed;
+                HomeKeyBadgesStack.Visibility = Visibility.Collapsed;
+                HomeNoKeyHintPanel.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                HomeUnlocksWithLabel.Visibility = Visibility.Visible;
+                HomeKeyBadgesStack.Visibility = Visibility.Visible;
+                HomeNoKeyHintPanel.Visibility = Visibility.Collapsed;
+                double[] widths = { 168, 150, 132 };
+                for (int i = 0; i < activeBadges.Count; i++)
+                {
+                    var b = activeBadges[i];
+                    var pill = new Border
+                    {
+                        Width = i < widths.Length ? widths[i] : 132,
+                        CornerRadius = new CornerRadius(14),
+                        Background = new SolidColorBrush(Color.FromRgb(26, 22, 13)),
+                        BorderBrush = (Brush)FindResource("GoldBrush"),
+                        BorderThickness = new Thickness(1),
+                        Padding = new Thickness(12, 7, 12, 7),
+                        Margin = new Thickness(0, 0, 0, 8)
+                    };
+                    var sp = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                    sp.Children.Add(new TextBlock { Text = b.Icon + "  ", Foreground = (Brush)FindResource("GoldLightBrush"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+                    sp.Children.Add(new TextBlock { Text = b.Label, Foreground = (Brush)FindResource("InkBrush"), FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+                    pill.Child = sp;
+                    HomeKeyBadgesStack.Children.Add(pill);
+                }
+            }
+        }
         if (!locked && !_isHolding)
         {
             HoldPillFill.Width = 0;
@@ -404,22 +446,38 @@ public partial class MainWindow : Window
         WhitelistPagesControl.ItemsSource = null;
         WhitelistPagesControl.ItemsSource = specificPages;
 
-        bool showEditForm = !_config.HasPassword || (_editingPassword && !locked);
-        PasswordActiveCard.Visibility = showEditForm ? Visibility.Collapsed : Visibility.Visible;
-        PasswordEditCard.Visibility = showEditForm ? Visibility.Visible : Visibility.Collapsed;
-        CancelChangePwBtn.Visibility = (_config.HasPassword && _editingPassword && !locked) ? Visibility.Visible : Visibility.Collapsed;
-        PasswordFormTitle.Text = _config.HasPassword ? "Change Password or PIN" : "Set Password or PIN";
-        PasswordFormSubtitle.Text = _config.HasPassword ? "Verify current key and enter a new one" : "Choose a Master Password or 4-digit PIN";
+        // Multi-Key Vault UI (Matches Android ProtectMe KeysTab.kt)
+        int pwCount = _config.UnlockKeys.Count(k => k.Type == "Password") + (!string.IsNullOrWhiteSpace(_config.PasswordHash) && !_config.UnlockKeys.Any(k => k.Type == "Password") ? 1 : 0);
+        int qrCount = _config.UnlockKeys.Count(k => k.Type == "QR");
+        int barCount = _config.UnlockKeys.Count(k => k.Type == "Barcode");
 
-        PasswordStatusPillText.Text = locked ? "PROTECTED" : "KEY ACTIVE";
+        KeyCountPasswordText.Text = pwCount == 0 ? "None saved" : $"{pwCount} saved";
+        KeyCountQrText.Text = qrCount == 0 ? "None saved" : $"{qrCount} saved";
+        KeyCountBarcodeText.Text = barCount == 0 ? "None saved" : $"{barCount} saved";
+
+        MethodPasswordToggle.IsChecked = _config.PasswordUnlockEnabled && pwCount > 0;
+        MethodQrToggle.IsChecked = _config.QrUnlockEnabled && qrCount > 0;
+        MethodBarcodeToggle.IsChecked = _config.BarcodeUnlockEnabled && barCount > 0;
+
+        KeyCardPassword.BorderBrush = (Brush)FindResource((_config.PasswordUnlockEnabled && pwCount > 0) ? "GoldBrush" : "CardBorderBrush");
+        KeyCardQr.BorderBrush = (Brush)FindResource((_config.QrUnlockEnabled && qrCount > 0) ? "GoldBrush" : "CardBorderBrush");
+        KeyCardBarcode.BorderBrush = (Brush)FindResource((_config.BarcodeUnlockEnabled && barCount > 0) ? "GoldBrush" : "CardBorderBrush");
+
+        PasswordStatusPillText.Text = locked ? "KEYS LOCKED" : "KEYS UNLOCKED";
         PasswordStatusPillText.Foreground = (Brush)FindResource("GoldLightBrush");
         PasswordStatusPill.BorderBrush = (Brush)FindResource("GoldBrush");
-        PasswordActiveTitle.Text = locked ? "Protected & Locked" : "Unlock Key Active";
         PasswordStatusText.Text = locked
-            ? "Protection is ON. Turn off Protection on the Home screen to change your password or PIN."
-            : "Your Master Password or PIN is set. You can change it anytime while Protection is OFF.";
-        ChangePasswordBtn.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
-        CurrentPwPanel.Visibility = _config.HasPassword ? Visibility.Visible : Visibility.Collapsed;
+            ? "Keys are locked while protection is on. Turn protection off to change them."
+            : "Choose which keys can turn off protection";
+
+        bool inEditPassword = _editingPassword && !locked;
+        bool inKeyList = !inEditPassword && _activeKeyListType != null;
+        KeysVaultHub.Visibility = (!inEditPassword && !inKeyList) ? Visibility.Visible : Visibility.Collapsed;
+        KeyListSubView.Visibility = inKeyList ? Visibility.Visible : Visibility.Collapsed;
+        PasswordEditCard.Visibility = inEditPassword ? Visibility.Visible : Visibility.Collapsed;
+        CancelChangePwBtn.Visibility = inEditPassword ? Visibility.Visible : Visibility.Collapsed;
+        CurrentPwPanel.Visibility = Visibility.Collapsed;
+        if (inKeyList) BindKeyListSubView();
         PasswordStatusText.Text = _config.HasPassword
             ? "Active — required to unlock or uninstall."
             : "Set a password or PIN below.";
@@ -551,9 +609,30 @@ public partial class MainWindow : Window
     private async Task UnlockProtectionAsync()
     {
         string? pw = null;
-        if (_config.HasPassword)
+        bool hasPw = _config.HasActivePasswordMethod;
+        bool hasScan = _config.HasActiveScanMethod;
+
+        if (hasPw && hasScan)
         {
-            pw = PromptPassword("Unlock Protection", "Enter your Master Password to turn off ProtectMe.");
+            var choice = MessageBox.Show(
+                "Unlock Protection using your Webcam (QR Code / Barcode)?\n\nClick YES to scan with Webcam, or NO to enter a Password / PIN.",
+                "Choose Unlock Key",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+            if (choice == MessageBoxResult.Cancel) return;
+            pw = choice == MessageBoxResult.Yes
+                ? PromptWebcamScan("Unlock Protection", "Hold your saved QR code or barcode up to the webcam.")
+                : PromptPassword("Unlock Protection", "Enter your Master Password or PIN to turn off ProtectMe.");
+            if (pw == null) return;
+        }
+        else if (hasScan)
+        {
+            pw = PromptWebcamScan("Unlock Protection", "Hold your saved QR code or barcode up to the webcam.");
+            if (pw == null) return;
+        }
+        else if (hasPw)
+        {
+            pw = PromptPassword("Unlock Protection", "Enter your Master Password or PIN to turn off ProtectMe.");
             if (pw == null) return;
         }
 
@@ -943,7 +1022,193 @@ public partial class MainWindow : Window
         await RefreshStateAsync();
     }
 
+    private string? _activeKeyListType; // "Password" | "QR" | "Barcode"
     private bool _editingPassword;
+
+    private string? PromptWebcamScan(string title, string hint, string? filterType = null, bool confirmTwice = false)
+    {
+        var dlg = new WebcamScannerDialog(title, hint, filterType, confirmTwice) { Owner = this };
+        return dlg.ShowDialog() == true ? dlg.ScannedValue : null;
+    }
+
+    private void KeysLockedToast() =>
+        new ToggleToastDialog("Keys Locked", "Keys are locked while protection is on. Turn protection off to change them.") { Owner = this }.Show();
+
+    private void BindKeyListSubView()
+    {
+        if (_activeKeyListType == null) return;
+        var list = _config.UnlockKeys.Where(k => k.Type == _activeKeyListType).ToList();
+        KeyListTitle.Text = _activeKeyListType switch
+        {
+            "Password" => "Passwords & PINs",
+            "QR" => "QR Codes",
+            _ => "Barcodes"
+        };
+        KeyListSubtitle.Text = $"{list.Count} saved";
+        KeyListEmptyText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        KeyListControl.ItemsSource = null;
+        KeyListControl.ItemsSource = list;
+        NewKeyLabelBox.Visibility = _activeKeyListType == "Password" ? Visibility.Collapsed : Visibility.Visible;
+        AddKeyPrimaryBtn.Content = _activeKeyListType switch
+        {
+            "Password" => "+  Add Password or PIN",
+            "QR" => "+  Scan QR Code with Webcam",
+            _ => "+  Scan Barcode with Webcam"
+        };
+        GenerateQrKeyBtn.Visibility = _activeKeyListType == "QR" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OpenPasswordsKeyList_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement fe && fe.TemplatedParent is CheckBox) return;
+        _activeKeyListType = "Password";
+        BindUi();
+    }
+
+    private void OpenQrKeyList_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement fe && fe.TemplatedParent is CheckBox) return;
+        _activeKeyListType = "QR";
+        BindUi();
+    }
+
+    private void OpenBarcodeKeyList_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement fe && fe.TemplatedParent is CheckBox) return;
+        _activeKeyListType = "Barcode";
+        BindUi();
+    }
+
+    private void BackToKeysHub_Click(object sender, RoutedEventArgs e)
+    {
+        _activeKeyListType = null;
+        _editingPassword = false;
+        BindUi();
+    }
+
+    private async void MethodPasswordToggle_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (_config.IsProtectionLocked) { KeysLockedToast(); BindUi(); return; }
+        bool on = MethodPasswordToggle.IsChecked == true;
+        if (on && !_config.HasPassword)
+        {
+            MethodPasswordToggle.IsChecked = false;
+            new ToggleToastDialog("No Password Set", "Add a Password or PIN first.") { Owner = this }.Show();
+            return;
+        }
+        _config.PasswordUnlockEnabled = on;
+        await PushConfigAsync();
+    }
+
+    private async void MethodQrToggle_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (_config.IsProtectionLocked) { KeysLockedToast(); BindUi(); return; }
+        bool on = MethodQrToggle.IsChecked == true;
+        if (on && !_config.UnlockKeys.Any(k => k.Type == "QR"))
+        {
+            MethodQrToggle.IsChecked = false;
+            new ToggleToastDialog("No QR Code Saved", "Add a QR Code key first.") { Owner = this }.Show();
+            return;
+        }
+        _config.QrUnlockEnabled = on;
+        await PushConfigAsync();
+    }
+
+    private async void MethodBarcodeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (_config.IsProtectionLocked) { KeysLockedToast(); BindUi(); return; }
+        bool on = MethodBarcodeToggle.IsChecked == true;
+        if (on && !_config.UnlockKeys.Any(k => k.Type == "Barcode"))
+        {
+            MethodBarcodeToggle.IsChecked = false;
+            new ToggleToastDialog("No Barcode Saved", "Add a Barcode key first.") { Owner = this }.Show();
+            return;
+        }
+        _config.BarcodeUnlockEnabled = on;
+        await PushConfigAsync();
+    }
+
+    private async void AddKeyPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config.IsProtectionLocked) { KeysLockedToast(); return; }
+        if (_activeKeyListType == "Password")
+        {
+            _editingPassword = true;
+            BindUi();
+            return;
+        }
+
+        string kind = _activeKeyListType ?? "QR";
+        string label = NewKeyLabelBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(label))
+            label = $"{kind} Key #{_config.UnlockKeys.Count(k => k.Type == kind) + 1}";
+
+        string? scanned = PromptWebcamScan(
+            $"Add {kind} Key",
+            $"Hold your {kind} up to the webcam twice to confirm.",
+            kind,
+            confirmTwice: true);
+        if (string.IsNullOrWhiteSpace(scanned)) return;
+
+        var (hash, salt) = SecurityHelper.HashPassword(scanned);
+        _config.UnlockKeys.Add(new UnlockKeyEntry
+        {
+            Type = kind,
+            Label = label,
+            Hash = hash,
+            Salt = salt
+        });
+        if (kind == "QR") _config.QrUnlockEnabled = true;
+        if (kind == "Barcode") _config.BarcodeUnlockEnabled = true;
+        NewKeyLabelBox.Text = string.Empty;
+        await PushConfigAsync();
+        new ToggleToastDialog($"{kind} Key Saved", $"'{label}' added and enabled for webcam unlock.") { Owner = this }.Show();
+    }
+
+    private async void GenerateQrKey_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config.IsProtectionLocked) { KeysLockedToast(); return; }
+        string label = NewKeyLabelBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(label))
+            label = $"ProtectMe QR #{_config.UnlockKeys.Count(k => k.Type == "QR") + 1}";
+
+        var sfd = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save ProtectMe QR Key PNG",
+            Filter = "PNG Image (*.png)|*.png",
+            FileName = $"ProtectMe-QR-Key-{DateTime.Now:yyyyMMdd-HHmm}.png"
+        };
+        if (sfd.ShowDialog() != true) return;
+
+        string secret = "PROTECTME-KEY-" + Guid.NewGuid().ToString("N").ToUpperInvariant();
+        WebcamScannerDialog.SaveQrCodePng(secret, sfd.FileName);
+
+        var (hash, salt) = SecurityHelper.HashPassword(secret);
+        _config.UnlockKeys.Add(new UnlockKeyEntry
+        {
+            Type = "QR",
+            Label = label,
+            Hash = hash,
+            Salt = salt
+        });
+        _config.QrUnlockEnabled = true;
+        NewKeyLabelBox.Text = string.Empty;
+        await PushConfigAsync();
+        new ToggleToastDialog("QR Key Generated & Saved", $"Print or save '{System.IO.Path.GetFileName(sfd.FileName)}' somewhere hard to reach!") { Owner = this }.Show();
+    }
+
+    private async void DeleteUnlockKey_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config.IsProtectionLocked) { KeysLockedToast(); return; }
+        if (sender is not Button btn || btn.Tag is not string id) return;
+        _config.UnlockKeys.RemoveAll(k => k.Id == id);
+        if (!_config.UnlockKeys.Any(k => k.Type == "QR")) _config.QrUnlockEnabled = false;
+        if (!_config.UnlockKeys.Any(k => k.Type == "Barcode")) _config.BarcodeUnlockEnabled = false;
+        await PushConfigAsync();
+    }
 
     private void ChangePasswordBtn_Click(object sender, RoutedEventArgs e)
     {
@@ -1577,7 +1842,7 @@ public partial class MainWindow : Window
         TopHeader.Visibility = index == 0 ? Visibility.Collapsed : Visibility.Visible;
         PageHeaderTitle.Text = index switch
         {
-            1 => "P A S S W O R D",
+            1 => "K E Y S",
             2 => "R U L E S",
             3 => "W E B S I T E S",
             _ => "P R O T E C T M E"

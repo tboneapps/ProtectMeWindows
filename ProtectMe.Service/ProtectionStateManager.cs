@@ -75,8 +75,30 @@ public sealed class ProtectionStateManager
     {
         lock (_lock)
         {
-            if (!_config.HasPassword) return true;
-            return SecurityHelper.VerifyPassword(password ?? string.Empty, _config.PasswordHash, _config.PasswordSalt);
+            if (!_config.HasAnyActiveKey) return true;
+            string candidate = password ?? string.Empty;
+
+            if (_config.PasswordUnlockEnabled &&
+                !string.IsNullOrWhiteSpace(_config.PasswordHash) &&
+                !string.IsNullOrWhiteSpace(_config.PasswordSalt) &&
+                SecurityHelper.VerifyPassword(candidate, _config.PasswordHash, _config.PasswordSalt))
+            {
+                return true;
+            }
+
+            foreach (var key in _config.UnlockKeys)
+            {
+                bool methodEnabled = key.Type switch
+                {
+                    "Password" => _config.PasswordUnlockEnabled,
+                    "QR" => _config.QrUnlockEnabled,
+                    "Barcode" => _config.BarcodeUnlockEnabled,
+                    _ => false
+                };
+                if (methodEnabled && SecurityHelper.VerifyPassword(candidate, key.Hash, key.Salt))
+                    return true;
+            }
+            return false;
         }
     }
 }

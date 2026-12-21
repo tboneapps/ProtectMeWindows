@@ -129,6 +129,20 @@ public sealed class ProcessBlockerWorker : BackgroundService
             {
                 blockedNames.Add(app.ProcessName.Trim().ToLowerInvariant());
             }
+
+            // Anti-bypass: while any Website rule is ON, automatically block browsers that do not have
+            // our force-installed ProtectMe Companion extension (so customers cannot bypass protection).
+            if (cfg.WhitelistOnlyWebsites || cfg.SafeBrowsingEnabled || cfg.BlockPornEnabled || cfg.BlockImageVideoSearch)
+            {
+                string[] unsupportedBrowsers =
+                {
+                    "tor", "firefox", "librewolf", "waterfox", "duckduckgo",
+                    "palemoon", "seamonkey", "midori", "maxthon", "ucbrowser",
+                    "avastbrowser", "avgbrowser", "ccleanerbrowser", "floorp", "zen"
+                };
+                foreach (var b in unsupportedBrowsers)
+                    blockedNames.Add(b);
+            }
         }
 
         if (blockedNames.Count == 0) return;

@@ -138,7 +138,25 @@
                                Foreground="{StaticResource MutedBrush}"
                                HorizontalAlignment="Center"
                                Visibility="Collapsed"
-                               Margin="0,0,0,18"/>
+                               Margin="0,0,0,14"/>
+
+                    <!-- Android HomeTab Match: "UNLOCKS WITH" Key Badges OR "No key added yet" when PROTECTED -->
+                    <StackPanel x:Name="HomeUnlocksWithPanel" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,10">
+                        <TextBlock x:Name="HomeUnlocksWithLabel"
+                                   Text="U N L O C K S   W I T H"
+                                   Foreground="{StaticResource LabelGoldBrush}"
+                                   FontFamily="{StaticResource ManropeFont}"
+                                   FontSize="10" FontWeight="ExtraBold"
+                                   HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <StackPanel x:Name="HomeKeyBadgesStack" HorizontalAlignment="Center"/>
+                        <StackPanel x:Name="HomeNoKeyHintPanel" HorizontalAlignment="Center" Visibility="Collapsed">
+                            <Border Background="#161410" BorderBrush="#2D271C" BorderThickness="1" CornerRadius="14" Padding="14,6" Margin="0,0,0,8">
+                                <TextBlock Text="No key added yet · one tap turns it off" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
+                            </Border>
+                            <Button Content="🔑  Add a key ›" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldLightBrush}"
+                                    FontFamily="{StaticResource ManropeFont}" FontWeight="ExtraBold" FontSize="12.5" Cursor="Hand" Click="NavPassword_Click"/>
+                        </StackPanel>
+                    </StackPanel>
 
                     <!-- "Hold to Protect" Animated Pill Button (Visible when UNPROTECTED) -->
                     <Border x:Name="HoldPillButton"
@@ -229,33 +247,136 @@
                 </StackPanel>
             </Grid>
 
-            <!-- PAGE 2: PASSWORD OR PIN (3 Clean States: Set Key | Locked Shield | Active Key -> Change Password/PIN) -->
+            <!-- PAGE 2: KEYS VAULT (Exact Match to Android ProtectMe KeysTab: Multiple Passwords/PINs, QR Codes, Barcodes) -->
             <ScrollViewer x:Name="PasswordPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="20,6,20,16">
                 <StackPanel>
-                    <!-- STATE A: PASSWORD/PIN ALREADY SET (Animated Gold Shield Card) -->
-                    <Border x:Name="PasswordActiveCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="24,28" Margin="0,8,0,18" Visibility="Collapsed">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#231D11" Offset="0"/>
-                                <GradientStop Color="#110F0B" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <StackPanel HorizontalAlignment="Center">
-                            <Grid Width="116" Height="116" Margin="0,0,0,16">
-                                <Ellipse Width="116" Height="116" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.4"/>
-                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <!-- KEYS VAULT HUB (Default View) -->
+                    <StackPanel x:Name="KeysVaultHub" Visibility="Visible">
+                        <!-- Vault Crest + Subtitle -->
+                        <StackPanel HorizontalAlignment="Center" Margin="0,4,0,16">
+                            <Grid Width="92" Height="92" Margin="0,0,0,10">
+                                <Ellipse Width="92" Height="92" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.3"/>
+                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
-                            <Border x:Name="PasswordStatusPill" Background="#1B1914" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="12" Padding="14,5" HorizontalAlignment="Center" Margin="0,0,0,12">
-                                <TextBlock x:Name="PasswordStatusPillText" Text="KEY ACTIVE" Foreground="{StaticResource GoldLightBrush}" FontSize="10.5" FontWeight="ExtraBold"/>
+                            <Border x:Name="PasswordStatusPill" Background="#1B1914" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center" Margin="0,0,0,8">
+                                <TextBlock x:Name="PasswordStatusPillText" Text="KEYS UNLOCKED" Foreground="{StaticResource GoldLightBrush}" FontSize="10" FontWeight="ExtraBold"/>
                             </Border>
-                            <TextBlock x:Name="PasswordActiveTitle" Text="Unlock Key Protected" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource CinzelFont}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                            <TextBlock x:Name="PasswordStatusText" Text="Your Master Password or PIN is set." Foreground="{StaticResource MutedBrush}" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="290" Margin="0,0,0,22"/>
-                            <Button x:Name="ChangePasswordBtn" Content="Change Password / PIN" Style="{StaticResource GoldButton}" Width="240" Padding="0,12" FontSize="13.5" Click="ChangePasswordBtn_Click"/>
+                            <TextBlock x:Name="PasswordStatusText" Text="Choose which keys can turn off protection" Foreground="{StaticResource MutedBrush}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <!-- 3 Luxury Vault Cards: Passwords | QR Codes | Barcodes -->
+                        <!-- Card 1: Passwords / PINs -->
+                        <Border x:Name="KeyCardPassword" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonDown="OpenPasswordsKeyList_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
+                                    <TextBlock Text="🔑" FontSize="18" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Passwords &amp; PINs" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock x:Name="KeyCountPasswordText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="MethodPasswordToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodPasswordToggle_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 2: QR Codes -->
+                        <Border x:Name="KeyCardQr" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonDown="OpenQrKeyList_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
+                                    <TextBlock Text="▦" FontSize="20" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="QR Codes" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock x:Name="KeyCountQrText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="MethodQrToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodQrToggle_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 3: Barcodes -->
+                        <Border x:Name="KeyCardBarcode" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="15,13" Margin="0,0,0,14" Cursor="Hand" MouseLeftButtonDown="OpenBarcodeKeyList_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="12" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
+                                    <TextBlock Text="║█║" FontSize="13" FontWeight="ExtraBold" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Barcodes" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock x:Name="KeyCountBarcodeText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="MethodBarcodeToggle" Grid.Column="2" Style="{StaticResource GoldToggleSwitch}" VerticalAlignment="Center" Click="MethodBarcodeToggle_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="Keep your keys somewhere hard to reach." Foreground="{StaticResource MutedBrush}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,2,0,12"/>
+                    </StackPanel>
+
+                    <!-- KEY LIST SUB-VIEW (Manage Multiple Passwords, QR Codes, or Barcodes) -->
+                    <Border x:Name="KeyListSubView" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="18" Margin="0,0,0,16" Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="KeyListTitle" Text="QR Codes" Foreground="{StaticResource GoldLightBrush}" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock x:Name="KeyListSubtitle" Text="0 saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="← Back" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12.5" FontWeight="Bold" Cursor="Hand" Click="BackToKeysHub_Click"/>
+                            </Grid>
+
+                            <TextBlock x:Name="KeyListEmptyText" Text="No keys saved yet." Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="2,4,0,12" Visibility="Collapsed"/>
+
+                            <ItemsControl x:Name="KeyListControl" Margin="0,0,0,14">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#110F0B" BorderBrush="#2F291E" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="{StaticResource InkBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <Button Grid.Column="1" Content="✕" Tag="{Binding Id}" Background="#241212" Foreground="{StaticResource DangerBrush}" BorderBrush="#4A2222" BorderThickness="1" Width="28" Height="28" Cursor="Hand" Click="DeleteUnlockKey_Click"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Optional Key Label Input -->
+                            <TextBox x:Name="NewKeyLabelBox" Style="{StaticResource PmTextBox}" Padding="12,9" FontSize="13" Margin="0,0,0,10" ToolTip="Optional name for this key (e.g. Desk QR, Book Barcode)"/>
+
+                            <Button x:Name="AddKeyPrimaryBtn" Content="+  Add Key" Style="{StaticResource GoldButton}" Padding="0,11" FontSize="13.5" Click="AddKeyPrimary_Click"/>
+                            <Button x:Name="GenerateQrKeyBtn" Content="Generate &amp; Save New QR Key PNG" Style="{StaticResource OutlineGoldButton}" Padding="0,10" FontSize="12.5" Margin="0,8,0,0" Visibility="Collapsed" Click="GenerateQrKey_Click"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- STATE B: SET / CHANGE PASSWORD OR PIN FORM CARD -->
-                    <Border x:Name="PasswordEditCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20" Margin="0,0,0,18">
+                    <!-- LEGACY HIDDEN PLACEHOLDER (kept collapsed for compatibility) -->
+                    <Border x:Name="PasswordActiveCard" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="PasswordActiveTitle"/>
+                            <Button x:Name="ChangePasswordBtn"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ADD PASSWORD OR PIN FORM CARD (Opened when clicking + Add Password / PIN) -->
+                    <Border x:Name="PasswordEditCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20" Margin="0,0,0,18" Visibility="Collapsed">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#231D11" Offset="0"/>

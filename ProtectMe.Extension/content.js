@@ -20,9 +20,16 @@
       .replace(/\/+$/, '');
   }
 
+  function isSignInDomain(domain) {
+    return domain === 'accounts.google.com' ||
+           domain === 'appleid.apple.com' ||
+           domain === 'idmsa.apple.com';
+  }
+
   function isWhitelisted(url, host, list) {
-    if (!Array.isArray(list) || list.length === 0) return false;
     const normHost = normalizeDomain(host);
+    if (isSignInDomain(normHost)) return true;
+    if (!Array.isArray(list) || list.length === 0) return false;
     const normUrl = normalizePageUrl(url);
     for (const item of list) {
       if (!item || !item.value) continue;
@@ -44,9 +51,10 @@
         const style = document.createElement('style');
         style.id = STYLE_ID;
         style.textContent = `
-          img, picture, video, canvas, svg[role="img"] {
+          img, picture, video, canvas, svg[role="img"], [style*="background-image"], [role="listbox"] [style*="background"] {
             filter: brightness(0) !important;
             background-color: #000000 !important;
+            background-image: none !important;
             pointer-events: none !important;
           }
           video { opacity: 1 !important; }
@@ -194,11 +202,20 @@
   function refresh() {
     try {
       chrome.runtime.sendMessage({ type: 'get_status' }, (status) => {
-        if (!chrome.runtime.lastError) applyStatus(status);
+        if (!chrome.runtime.lastError && status) {
+          applyStatus(status);
+        } else {
+          setSafeBrowsingActive(false);
+        }
       });
-    } catch {}
+    } catch {
+      setSafeBrowsingActive(false);
+    }
   }
 
+  // Hide images synchronously at document_start BEFORE first paint so Safe Browsing NEVER flashes an image for even 1ms!
+  // get_status replies in <5ms from cachedStatus and immediately un-hides if Safe Browsing is OFF or site is whitelisted.
+  setSafeBrowsingActive(true);
   refresh();
   setInterval(refresh, 1500);
 })();
