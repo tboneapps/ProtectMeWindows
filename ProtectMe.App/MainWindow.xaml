@@ -254,9 +254,22 @@
                     <StackPanel x:Name="KeysVaultHub" Visibility="Visible">
                         <!-- Vault Crest + Subtitle -->
                         <StackPanel HorizontalAlignment="Center" Margin="0,4,0,16">
-                            <Grid Width="92" Height="92" Margin="0,0,0,10">
-                                <Ellipse Width="92" Height="92" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.3"/>
-                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="60" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Grid Width="102" Height="102" Margin="0,0,0,10">
+                                <Ellipse Width="102" Height="102" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.8" Opacity="0.45">
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.22" To="0.85" Duration="0:0:1.6"/>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Width" From="94" To="102" Duration="0:0:1.6"/>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Height" From="94" To="102" Duration="0:0:1.6"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                                <Ellipse Width="86" Height="86" Fill="#1A150B" Stroke="#66D4AF37" StrokeThickness="1.3"/>
+                                <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="56" Height="56" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <Border x:Name="PasswordStatusPill" Background="#1B1914" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center" Margin="0,0,0,8">
                                 <TextBlock x:Name="PasswordStatusPillText" Text="KEYS UNLOCKED" Foreground="{StaticResource GoldLightBrush}" FontSize="10" FontWeight="ExtraBold"/>
@@ -363,7 +376,6 @@
                             <TextBox x:Name="NewKeyLabelBox" Style="{StaticResource PmTextBox}" Padding="12,9" FontSize="13" Margin="0,0,0,10" ToolTip="Optional name for this key (e.g. Desk QR, Book Barcode)"/>
 
                             <Button x:Name="AddKeyPrimaryBtn" Content="+  Add Key" Style="{StaticResource GoldButton}" Padding="0,11" FontSize="13.5" Click="AddKeyPrimary_Click"/>
-                            <Button x:Name="GenerateQrKeyBtn" Content="Generate &amp; Save New QR Key PNG" Style="{StaticResource OutlineGoldButton}" Padding="0,10" FontSize="12.5" Margin="0,8,0,0" Visibility="Collapsed" Click="GenerateQrKey_Click"/>
                         </StackPanel>
                     </Border>
 
@@ -1153,7 +1165,7 @@
                             <Path Data="M7.5,14.5 A4.5,4.5 0 1,1 11.7,10 H21 V13 H19 V15 H16 V13 H11.7 A4.5,4.5 0 0,1 7.5,14.5 Z"
                                   Stroke="{Binding Foreground, ElementName=NavPassword}" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent"/>
                         </Viewbox>
-                        <TextBlock Text="Password" FontFamily="{StaticResource ManropeFont}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Keys" FontFamily="{StaticResource ManropeFont}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Center"/>
                         <Ellipse x:Name="DotPassword" Width="4" Height="4" Fill="{StaticResource GoldBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" Visibility="Hidden"/>
                     </StackPanel>
                 </Button>

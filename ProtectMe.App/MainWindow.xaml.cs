@@ -1055,7 +1055,6 @@ public partial class MainWindow : Window
             "QR" => "+  Scan QR Code with Webcam",
             _ => "+  Scan Barcode with Webcam"
         };
-        GenerateQrKeyBtn.Visibility = _activeKeyListType == "QR" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OpenPasswordsKeyList_Click(object sender, MouseButtonEventArgs e)
@@ -1458,43 +1457,29 @@ public partial class MainWindow : Window
             return;
         }
 
-        var (currentPw, newPw, _) = GetPwInputs();
+        var (_, newPw, _) = GetPwInputs();
 
-        if (_serviceRunning)
+        var (hash, salt) = SecurityHelper.HashPassword(newPw);
+        int nextNum = _config.UnlockKeys.Count(k => k.Type == "Password") + 1;
+        _config.UnlockKeys.Add(new UnlockKeyEntry
         {
-            var resp = await PipeClient.SendAsync(new PipeRequest
-            {
-                Action = "set_password",
-                Password = currentPw,
-                NewPassword = newPw
-            });
-            if (resp is not { Success: true })
-            {
-                PwValidationText.Foreground = (Brush)FindResource("DangerBrush");
-                PwValidationText.Text = resp?.Message ?? "Could not save.";
-                return;
-            }
-        }
-        else
-        {
-            if (_config.HasPassword && !SecurityHelper.VerifyPassword(currentPw, _config.PasswordHash, _config.PasswordSalt))
-            {
-                PwValidationText.Foreground = (Brush)FindResource("DangerBrush");
-                PwValidationText.Text = "Current password is incorrect.";
-                return;
-            }
-            var (hash, salt) = SecurityHelper.HashPassword(newPw);
-            _config.PasswordHash = hash;
-            _config.PasswordSalt = salt;
-            ConfigStore.Save(_config);
-        }
+            Type = "Password",
+            Label = _isPinMode ? $"PIN #{nextNum}" : $"Password #{nextNum}",
+            Hash = hash,
+            Salt = salt
+        });
+        _config.PasswordHash = string.Empty;
+        _config.PasswordSalt = string.Empty;
+        _config.PasswordUnlockEnabled = true;
+        await PushConfigAsync();
 
         CurrentPwBox.Password = CurrentPwPlain.Text = string.Empty;
         NewPwBox.Password = NewPwPlain.Text = string.Empty;
         ConfirmPwBox.Password = ConfirmPwPlain.Text = string.Empty;
-        PwValidationText.Foreground = (Brush)FindResource("GoldLightBrush");
-        PwValidationText.Text = _isPinMode ? "PIN saved ✓" : "Password saved ✓";
-        await RefreshStateAsync();
+        PwValidationText.Text = string.Empty;
+        _editingPassword = false;
+        BindUi();
+        new ToggleToastDialog(_isPinMode ? "PIN Saved" : "Password Saved", "Added to your Keys Vault.") { Owner = this }.Show();
     }
 
     private async void AddCustomApp_Click(object sender, RoutedEventArgs e)
