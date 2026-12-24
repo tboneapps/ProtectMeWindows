@@ -1,7 +1,7 @@
 <Window x:Class="ProtectMe.App.ToggleToastDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="340" SizeToContent="Height"
+        Width="400" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         WindowStyle="None"
@@ -19,7 +19,7 @@
                 <GradientStop Color="#0E0E0E" Offset="1"/>
             </LinearGradientBrush>
         </Border.Background>
-        <StackPanel HorizontalAlignment="Center">
+        <StackPanel HorizontalAlignment="Stretch">
             <TextBlock x:Name="TitleText"
                        Text="Safe Browsing: On"
                        FontFamily="{StaticResource CinzelFont}"
@@ -28,6 +28,7 @@
                        Foreground="{StaticResource TitleGradientBrush}"
                        HorizontalAlignment="Center"
                        TextAlignment="Center"
+                       TextWrapping="Wrap"
                        Margin="0,0,0,10"/>
             <TextBlock x:Name="BodyText"
                        Text=""

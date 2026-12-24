@@ -131,7 +131,7 @@ public sealed class PipeServerWorker : BackgroundService
                 // require password only when weakening protection while locked.
                 bool weakening =
                     (cfg.WhitelistOnlyWebsites && !req.Config.WhitelistOnlyWebsites) ||
-                    (cfg.SafeBrowsingEnabled && !req.Config.SafeBrowsingEnabled) ||
+                    (!cfg.SafeBrowsingEnabled && req.Config.SafeBrowsingEnabled) ||
                     (cfg.BlockPornEnabled && !req.Config.BlockPornEnabled) ||
                     (cfg.BlockImageVideoSearch && !req.Config.BlockImageVideoSearch) ||
                     (cfg.BlockNewInstalledApps && !req.Config.BlockNewInstalledApps);
