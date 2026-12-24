@@ -946,6 +946,47 @@ public partial class MainWindow : Window
         catch { }
     }
 
+    private string _detectedOfficialSite = string.Empty;
+
+    private static string ExtractRootDomain(string raw)
+    {
+        string dom = SecurityHelper.NormalizeDomain(raw);
+        if (string.IsNullOrWhiteSpace(dom) || !dom.Contains('.')) return string.Empty;
+        string[] parts = dom.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length <= 2) return dom;
+        string lastTwo = $"{parts[^2]}.{parts[^1]}";
+        string[] twoPartTlds = { "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "co.nz", "co.jp", "com.br", "co.za" };
+        if (twoPartTlds.Contains(lastTwo, StringComparer.OrdinalIgnoreCase) && parts.Length >= 3)
+            return $"{parts[^3]}.{lastTwo}";
+        return lastTwo;
+    }
+
+    private void NewSiteInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        string raw = NewSiteInput.Text.Trim();
+        string root = ExtractRootDomain(raw);
+        if (!string.IsNullOrWhiteSpace(root) && !root.Equals(raw, StringComparison.OrdinalIgnoreCase))
+        {
+            _detectedOfficialSite = root;
+            DetectedWebsitePill.Content = $"✓  Official website: {root}  —  Click to Allow";
+            DetectedWebsitePill.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            _detectedOfficialSite = string.Empty;
+            DetectedWebsitePill.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void DetectedWebsitePill_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_detectedOfficialSite)) return;
+        string site = _detectedOfficialSite;
+        NewSiteInput.Text = string.Empty;
+        DetectedWebsitePill.Visibility = Visibility.Collapsed;
+        await AddWhitelistItemAsync(site, WhitelistScope.WholeWebsite);
+    }
+
     private async void AddWholeWebsite_Click(object sender, RoutedEventArgs e)
     {
         await AddWhitelistItemAsync(NewSiteInput.Text, WhitelistScope.WholeWebsite);
