@@ -672,6 +672,25 @@ public partial class MainWindow : Window
         return dlg.ShowDialog() == true ? dlg.EnteredPassword : null;
     }
 
+    private string? PromptUnlockKey(string title, string prompt)
+    {
+        bool hasPw = _config.HasActivePasswordMethod;
+        bool hasScan = _config.HasActiveScanMethod;
+        if (!hasPw && !hasScan) return string.Empty;
+
+        if (hasPw && hasScan)
+        {
+            var chooser = new ChooseUnlockKeyDialog { Owner = this };
+            if (chooser.ShowDialog() != true) return null;
+            return chooser.SelectedMethod == "scan"
+                ? PromptWebcamScan(title, "Hold your saved QR code or barcode up to the webcam.")
+                : PromptPassword(title, prompt);
+        }
+        return hasScan
+            ? PromptWebcamScan(title, "Hold your saved QR code or barcode up to the webcam.")
+            : PromptPassword(title, prompt);
+    }
+
     private async Task<bool> PushConfigAsync(string? password = null)
     {
         if (_serviceRunning)
@@ -753,13 +772,8 @@ public partial class MainWindow : Window
                 "Turn Off") { Owner = this };
             if (agree.ShowDialog() != true) return;
 
-            string? pw = _config.IsProtectionLocked && _config.HasPassword
-                ? PromptPassword("Turn Off Safe Browsing", "Enter your Master Password or PIN to confirm.")
-                : null;
-            if (_config.IsProtectionLocked && _config.HasPassword && pw == null) return;
-
             _config.SafeBrowsingEnabled = false;
-            await PushConfigAsync(pw);
+            await PushConfigAsync();
             new ToggleToastDialog("Safe Browsing: Locked off", $"Locked off until {RuleUntilText()}.") { Owner = this }.Show();
             return;
         }
@@ -1014,9 +1028,9 @@ public partial class MainWindow : Window
     private async Task AddWhitelistItemAsync(string rawValue, WhitelistScope scope)
     {
         if (string.IsNullOrWhiteSpace(rawValue)) return;
-        bool needPw = _config.IsProtectionLocked && _config.HasPassword;
-        string? pw = needPw ? PromptPassword("Whitelist Site", "Enter Master Password to add to whitelist.") : null;
-        if (needPw && pw == null) return;
+        bool needKey = _config.IsProtectionLocked && _config.HasAnyActiveKey;
+        string? pw = needKey ? PromptUnlockKey("Whitelist Site", "Enter your Master Password or PIN to add to whitelist.") : null;
+        if (needKey && pw == null) return;
 
         var entry = new WhitelistEntry { Value = rawValue.Trim(), Scope = scope };
 
