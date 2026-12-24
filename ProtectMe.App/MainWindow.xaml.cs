@@ -625,13 +625,9 @@ public partial class MainWindow : Window
 
         if (hasPw && hasScan)
         {
-            var choice = MessageBox.Show(
-                "Unlock Protection using your Webcam (QR Code / Barcode)?\n\nClick YES to scan with Webcam, or NO to enter a Password / PIN.",
-                "Choose Unlock Key",
-                MessageBoxButton.YesNoCancel,
-                MessageBoxImage.Question);
-            if (choice == MessageBoxResult.Cancel) return;
-            pw = choice == MessageBoxResult.Yes
+            var chooser = new ChooseUnlockKeyDialog { Owner = this };
+            if (chooser.ShowDialog() != true) return;
+            pw = chooser.SelectedMethod == "scan"
                 ? PromptWebcamScan("Unlock Protection", "Hold your saved QR code or barcode up to the webcam.")
                 : PromptPassword("Unlock Protection", "Enter your Master Password or PIN to turn off ProtectMe.");
             if (pw == null) return;

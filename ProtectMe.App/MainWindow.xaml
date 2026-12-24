@@ -317,19 +317,14 @@
                     </StackPanel>
 
                     <!-- KEY LIST SUB-VIEW (Manage Multiple Passwords, QR Codes, or Barcodes) -->
-                    <Border x:Name="KeyListSubView" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="18" Margin="0,0,0,16" Visibility="Collapsed">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,14">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
+                    <StackPanel x:Name="KeyListSubView" Visibility="Collapsed" Margin="0,0,0,16">
+                        <Button Content="‹ Back to Keys" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12.5" FontWeight="Bold" Cursor="Hand" Margin="0,0,0,10" Click="BackToKeysHub_Click"/>
+                        <Border Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="18">
+                            <StackPanel>
+                                <StackPanel Margin="0,0,0,14">
                                     <TextBlock x:Name="KeyListTitle" Text="QR Codes" Foreground="{StaticResource GoldLightBrush}" FontSize="16" FontWeight="Bold"/>
                                     <TextBlock x:Name="KeyListSubtitle" Text="0 saved" Foreground="{StaticResource MutedBrush}" FontSize="11.5"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="← Back" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12.5" FontWeight="Bold" Cursor="Hand" Click="BackToKeysHub_Click"/>
-                            </Grid>
 
                             <TextBlock x:Name="KeyListEmptyText" Text="No keys saved yet." Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="2,4,0,12" Visibility="Collapsed"/>
 
@@ -355,7 +350,8 @@
 
                             <Button x:Name="AddKeyPrimaryBtn" Content="+  Add Key" Style="{StaticResource GoldButton}" Padding="0,11" FontSize="13.5" Click="AddKeyPrimary_Click"/>
                         </StackPanel>
-                    </Border>
+                        </Border>
+                    </StackPanel>
 
                     <!-- LEGACY HIDDEN PLACEHOLDER (kept collapsed for compatibility) -->
                     <Border x:Name="PasswordActiveCard" Visibility="Collapsed">
@@ -366,30 +362,30 @@
                     </Border>
 
                     <!-- ADD PASSWORD OR PIN FORM CARD (Opened when clicking + Add Password / PIN) -->
-                    <Border x:Name="PasswordEditCard" Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20" Margin="0,0,0,18" Visibility="Collapsed">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#231D11" Offset="0"/>
-                                <GradientStop Color="#110F0B" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <StackPanel>
-                            <!-- Card Header -->
-                            <Grid Margin="0,0,0,14">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="38" Height="38" CornerRadius="11" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
-                                    <TextBlock Text="🔑" FontSize="17" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock x:Name="PasswordFormTitle" Text="Set Password or PIN" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource ManropeFont}" FontSize="15" FontWeight="Bold"/>
-                                    <TextBlock x:Name="PasswordFormSubtitle" Text="Choose a Master Password or 4-digit PIN" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
-                                </StackPanel>
-                                <Button x:Name="CancelChangePwBtn" Grid.Column="2" Content="← Back" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12" FontWeight="Bold" Cursor="Hand" Visibility="Collapsed" Click="CancelChangePassword_Click"/>
-                            </Grid>
+                    <StackPanel x:Name="PasswordEditCard" Visibility="Collapsed" Margin="0,0,0,18">
+                        <Button x:Name="CancelChangePwBtn" Content="‹ Back" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="{StaticResource GoldBrush}" FontSize="12.5" FontWeight="Bold" Cursor="Hand" Margin="0,0,0,10" Click="CancelChangePassword_Click"/>
+                        <Border Style="{StaticResource PmCard}" BorderBrush="#66D4AF37" Padding="20">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#231D11" Offset="0"/>
+                                    <GradientStop Color="#110F0B" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <!-- Card Header -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="11" Background="#1F1A10" BorderBrush="#66D4AF37" BorderThickness="1" Margin="0,0,12,0">
+                                        <TextBlock Text="🔑" FontSize="17" Foreground="{StaticResource GoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PasswordFormTitle" Text="Set Password or PIN" Foreground="{StaticResource GoldLightBrush}" FontFamily="{StaticResource ManropeFont}" FontSize="15" FontWeight="Bold"/>
+                                        <TextBlock x:Name="PasswordFormSubtitle" Text="Choose a Master Password or 4-digit PIN" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+                                    </StackPanel>
+                                </Grid>
 
                             <!-- Mode Switcher: Password | PIN -->
                             <Border Background="#0A0A0A" BorderBrush="#25221D" BorderThickness="1" CornerRadius="12" Padding="4" Margin="0,0,0,14">
@@ -471,6 +467,7 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+                    </StackPanel>
 
                     <!-- Small Red Uninstall Button at Bottom -->
                     <Button Content="Uninstall ProtectMe"

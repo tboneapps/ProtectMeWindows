@@ -45,6 +45,7 @@
   }
 
   function setSafeBrowsingActive(active) {
+    try { sessionStorage.setItem('pm_sb', active ? '1' : '0'); } catch {}
     const existing = document.getElementById(STYLE_ID);
     if (active) {
       if (!existing) {
@@ -213,9 +214,11 @@
     }
   }
 
-  // Hide images synchronously at document_start BEFORE first paint so Safe Browsing NEVER flashes an image for even 1ms!
-  // get_status replies in <5ms from cachedStatus and immediately un-hides if Safe Browsing is OFF or site is whitelisted.
-  setSafeBrowsingActive(true);
+  // Only pre-hide synchronously if this site was already in Safe Browsing mode —
+  // so when Protection is OFF or on whitelisted sites (like tboneapps.com), images load at 100% full speed with zero delay!
+  let wasSafeBrowsing = false;
+  try { wasSafeBrowsing = sessionStorage.getItem('pm_sb') === '1'; } catch {}
+  if (wasSafeBrowsing) setSafeBrowsingActive(true);
   refresh();
   setInterval(refresh, 1500);
 })();
