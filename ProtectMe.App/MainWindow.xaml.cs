@@ -527,6 +527,34 @@ public partial class MainWindow : Window
         GoldAuraEllipse.BeginAnimation(OpacityProperty, opacityAnim);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+
+        // Exact Android LockButton animations: warm gold shadow + gentle float + 5s liquid-gold diagonal shine + expanding gold ring pulse
+        LogoTileShadow.Opacity = 0.55;
+
+        var floatAnim = new DoubleAnimation(-5, 5, TimeSpan.FromSeconds(2.6))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        LogoTileFloat.BeginAnimation(TranslateTransform.YProperty, floatAnim);
+
+        LogoShineRect.Opacity = 1.0;
+        var shineAnim = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever };
+        shineAnim.KeyFrames.Add(new DiscreteDoubleKeyFrame(-190, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        shineAnim.KeyFrames.Add(new DiscreteDoubleKeyFrame(-190, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.3))));
+        shineAnim.KeyFrames.Add(new LinearDoubleKeyFrame(220, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(4.6))));
+        shineAnim.KeyFrames.Add(new DiscreteDoubleKeyFrame(-190, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(5.0))));
+        LogoShineTranslate.BeginAnimation(TranslateTransform.XProperty, shineAnim);
+
+        var ringScaleAnim = new DoubleAnimation(1.0, 1.26, TimeSpan.FromMilliseconds(900))
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+        };
+        var ringOpacityAnim = new DoubleAnimation(0.95, 0.0, TimeSpan.FromMilliseconds(900));
+        LogoPulseRingScale.BeginAnimation(ScaleTransform.ScaleXProperty, ringScaleAnim);
+        LogoPulseRingScale.BeginAnimation(ScaleTransform.ScaleYProperty, ringScaleAnim);
+        LogoPulseRing.BeginAnimation(OpacityProperty, ringOpacityAnim);
     }
 
     private void StopAuraAnimation()
@@ -537,6 +565,14 @@ public partial class MainWindow : Window
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         GoldAuraEllipse.Opacity = 0;
+
+        LogoTileShadow.Opacity = 0;
+        LogoTileFloat.BeginAnimation(TranslateTransform.YProperty, null);
+        LogoTileFloat.Y = 0;
+        LogoShineTranslate.BeginAnimation(TranslateTransform.XProperty, null);
+        LogoShineRect.Opacity = 0;
+        LogoPulseRing.BeginAnimation(OpacityProperty, null);
+        LogoPulseRing.Opacity = 0;
     }
 
     // ---- Tap the Logo when PROTECTED to show Master Password popup ----

@@ -103,20 +103,59 @@
                             </Ellipse.Fill>
                         </Ellipse>
 
-                        <!-- Rounded Black Square Logo Tile (Tap to turn OFF when PROTECTED) -->
+                        <!-- Expanding 24K Gold Ring Pulse (Android LockButton ring) -->
+                        <Border x:Name="LogoPulseRing"
+                                Width="206" Height="206"
+                                CornerRadius="42"
+                                BorderBrush="{StaticResource GoldBrush}"
+                                BorderThickness="2"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="LogoPulseRingScale" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                        </Border>
+
+                        <!-- Rounded Black Square Logo Tile (Exact Android LockButton: float + diagonal gold shine + press bounce) -->
                         <Border x:Name="LogoButtonTile"
                                 Width="206" Height="206"
                                 CornerRadius="42"
                                 Background="#000000"
+                                ClipToBounds="True"
                                 Cursor="Hand"
                                 MouseLeftButtonDown="LogoTile_MouseDown"
                                 RenderTransformOrigin="0.5,0.5">
+                            <Border.Effect>
+                                <DropShadowEffect x:Name="LogoTileShadow" Color="#D4AF37" BlurRadius="28" ShadowDepth="0" Opacity="0"/>
+                            </Border.Effect>
                             <Border.RenderTransform>
-                                <ScaleTransform x:Name="LogoTileScale" ScaleX="1" ScaleY="1"/>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="LogoTileScale" ScaleX="1" ScaleY="1"/>
+                                    <TranslateTransform x:Name="LogoTileFloat" Y="0"/>
+                                </TransformGroup>
                             </Border.RenderTransform>
-                            <Image x:Name="CenterLogoImage"
-                                   Width="168" Height="168"
-                                   Stretch="Uniform"/>
+                            <Grid>
+                                <Image x:Name="CenterLogoImage"
+                                       Width="172" Height="172"
+                                       Stretch="Uniform"/>
+                                <!-- Diagonal Liquid-Gold Shine Sweep (Android 5s idle sweep) -->
+                                <Rectangle x:Name="LogoShineRect" Width="96" Height="290" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#00FFF4D0" Offset="0"/>
+                                            <GradientStop Color="#78FFF4D0" Offset="0.5"/>
+                                            <GradientStop Color="#00FFF4D0" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                    <Rectangle.RenderTransform>
+                                        <TransformGroup>
+                                            <RotateTransform Angle="25"/>
+                                            <TranslateTransform x:Name="LogoShineTranslate" X="-190"/>
+                                        </TransformGroup>
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                            </Grid>
                         </Border>
                     </Grid>
 
@@ -252,11 +291,28 @@
                 <StackPanel>
                     <!-- KEYS VAULT HUB (Compact No-Scroll Layout: Crest -> Password Centered -> QR Code | Barcode) -->
                     <StackPanel x:Name="KeysVaultHub" Visibility="Visible">
-                        <!-- Square Rounded 24K Gold Vault Crest -->
-                        <Border Width="140" CornerRadius="20" Background="#120F0A" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1.5" Padding="12,11" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <!-- Animated Square Rounded 24K Gold Vault Crest (Matches Android KeysVaultCrest) -->
+                        <Border x:Name="KeysVaultCrestBorder" Width="140" CornerRadius="20" Background="#120F0A" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1.5" Padding="12,11" HorizontalAlignment="Center" Margin="0,0,0,8" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="KeysCrestFloat" Y="0"/>
+                            </Border.RenderTransform>
                             <Border.Effect>
-                                <DropShadowEffect Color="#D4AF37" BlurRadius="22" ShadowDepth="0" Opacity="0.30"/>
+                                <DropShadowEffect x:Name="KeysCrestShadow" Color="#D4AF37" BlurRadius="24" ShadowDepth="0" Opacity="0.32"/>
                             </Border.Effect>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetName="KeysCrestFloat" Storyboard.TargetProperty="Y" From="-3" To="3" Duration="0:0:2.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseInOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="KeysCrestShadow" Storyboard.TargetProperty="Opacity" From="0.22" To="0.62" Duration="0:0:2.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
                             <StackPanel HorizontalAlignment="Center">
                                 <Image Source="pack://application:,,,/Assets/Images/protectme_icon.png" Width="38" Height="38" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                 <Border x:Name="PasswordStatusPill" Background="Transparent" BorderThickness="0" HorizontalAlignment="Center" Margin="0,0,0,6">
@@ -268,47 +324,49 @@
 
                         <TextBlock x:Name="PasswordStatusText" Text="Choose which keys can turn off protection" Foreground="{StaticResource MutedBrush}" FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-                        <!-- Top Centered Card: Password -->
-                        <Border x:Name="KeyCardPassword" Width="178" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="12,11" HorizontalAlignment="Center" Margin="0,0,0,10" Cursor="Hand" MouseLeftButtonDown="OpenPasswordsKeyList_Click">
-                            <StackPanel HorizontalAlignment="Center">
-                                <Image Source="pack://application:,,,/Assets/Images/ic_key_password_3d.png" Width="40" Height="40" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                <TextBlock Text="Password" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="13.5" HorizontalAlignment="Center"/>
-                                <TextBlock x:Name="KeyCountPasswordText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,8"/>
-                                <Border Height="1" Background="#252119" Margin="0,0,0,8"/>
-                                <CheckBox x:Name="MethodPasswordToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodPasswordToggle_Click"/>
-                                <TextBlock x:Name="MethodPasswordStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Bottom Row: QR Code | Barcode Side-by-Side -->
-                        <Grid Margin="0,0,0,10">
+                        <!-- 3 Side-by-Side Vault Cards: Password | QR Code | Barcode -->
+                        <Grid Margin="0,4,0,14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- QR Code Card -->
-                            <Border x:Name="KeyCardQr" Grid.Column="0" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="12,11" Cursor="Hand" MouseLeftButtonDown="OpenQrKeyList_Click">
+                            <!-- Password Card -->
+                            <Border x:Name="KeyCardPassword" Grid.Column="0" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="8,14" Cursor="Hand" MouseLeftButtonDown="OpenPasswordsKeyList_Click">
                                 <StackPanel HorizontalAlignment="Center">
-                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_qr_3d.png" Width="40" Height="40" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock Text="QR Code" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="13.5" HorizontalAlignment="Center"/>
-                                    <TextBlock x:Name="KeyCountQrText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,8"/>
-                                    <Border Height="1" Background="#252119" Margin="0,0,0,8"/>
+                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_password_3d.png" Width="42" Height="42" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Password" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="KeyCountPasswordText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,10"/>
+                                    <Border Height="1" Background="#252119" Margin="2,0,2,10"/>
+                                    <CheckBox x:Name="MethodPasswordToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodPasswordToggle_Click"/>
+                                    <TextBlock x:Name="MethodPasswordStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- QR Code Card -->
+                            <Border x:Name="KeyCardQr" Grid.Column="2" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="8,14" Cursor="Hand" MouseLeftButtonDown="OpenQrKeyList_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_qr_3d.png" Width="42" Height="42" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <TextBlock Text="QR Code" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="KeyCountQrText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,10"/>
+                                    <Border Height="1" Background="#252119" Margin="2,0,2,10"/>
                                     <CheckBox x:Name="MethodQrToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodQrToggle_Click"/>
-                                    <TextBlock x:Name="MethodQrStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="MethodQrStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Barcode Card -->
-                            <Border x:Name="KeyCardBarcode" Grid.Column="2" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="12,11" Cursor="Hand" MouseLeftButtonDown="OpenBarcodeKeyList_Click">
+                            <Border x:Name="KeyCardBarcode" Grid.Column="4" Style="{StaticResource PmCard}" BorderBrush="#4AD4AF37" Padding="8,14" Cursor="Hand" MouseLeftButtonDown="OpenBarcodeKeyList_Click">
                                 <StackPanel HorizontalAlignment="Center">
-                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_barcode_3d.png" Width="40" Height="40" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock Text="Barcode" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="13.5" HorizontalAlignment="Center"/>
-                                    <TextBlock x:Name="KeyCountBarcodeText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,8"/>
-                                    <Border Height="1" Background="#252119" Margin="0,0,0,8"/>
+                                    <Image Source="pack://application:,,,/Assets/Images/ic_key_barcode_3d.png" Width="42" Height="42" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Barcode" Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="KeyCountBarcodeText" Text="None saved" Foreground="{StaticResource MutedBrush}" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,10"/>
+                                    <Border Height="1" Background="#252119" Margin="2,0,2,10"/>
                                     <CheckBox x:Name="MethodBarcodeToggle" Style="{StaticResource GoldToggleSwitch}" HorizontalAlignment="Center" Click="MethodBarcodeToggle_Click"/>
-                                    <TextBlock x:Name="MethodBarcodeStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="MethodBarcodeStateText" Text="OFF" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -468,15 +526,6 @@
                         </StackPanel>
                     </Border>
                     </StackPanel>
-
-                    <!-- Small Red Uninstall Button at Bottom -->
-                    <Button Content="Uninstall ProtectMe"
-                            Style="{StaticResource DangerButton}"
-                            HorizontalAlignment="Center"
-                            Padding="22,9"
-                            FontSize="12"
-                            Margin="0,4,0,8"
-                            Click="Uninstall_Click"/>
                 </StackPanel>
             </ScrollViewer>
 
@@ -575,6 +624,15 @@
                                 <TextBlock Grid.Column="2" Text="›" Foreground="{StaticResource MutedBrush}" FontSize="22" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
+
+                        <!-- Small Red Uninstall Button at Bottom of Rules (Matches Android RulesTab.kt) -->
+                        <Button Content="Uninstall ProtectMe"
+                                Style="{StaticResource DangerButton}"
+                                HorizontalAlignment="Center"
+                                Padding="22,9"
+                                FontSize="12"
+                                Margin="0,20,0,8"
+                                Click="Uninstall_Click"/>
                     </StackPanel>
 
                     <!-- SUB-VIEW: BLOCKED APPS (Exact ProtectMe Android Icon Grid + Blocked Tray) -->
@@ -697,6 +755,15 @@
                                 <Button Grid.Column="2" Content="+ Add .exe" Style="{StaticResource OutlineGoldButton}" Padding="12,8" FontSize="12" Click="AddCustomApp_Click"/>
                             </Grid>
                         </Border>
+
+                        <!-- Small Red Uninstall Button at Bottom of Rules (Matches Android RulesTab.kt) -->
+                        <Button Content="Uninstall ProtectMe"
+                                Style="{StaticResource DangerButton}"
+                                HorizontalAlignment="Center"
+                                Padding="22,9"
+                                FontSize="12"
+                                Margin="0,20,0,8"
+                                Click="Uninstall_Click"/>
                     </StackPanel>
 
                     <!-- SUB-VIEW: APPS OFFLINE (Exact ProtectMe Android Tray + 10s Login Popup + Grid) -->
