@@ -474,8 +474,12 @@ public partial class MainWindow : Window
         KeyCardQr.BorderBrush = (Brush)FindResource(qrActive ? "GoldBrush" : "CardBorderBrush");
         KeyCardBarcode.BorderBrush = (Brush)FindResource(barActive ? "GoldBrush" : "CardBorderBrush");
 
-        PasswordStatusPillText.Text = locked ? "KEYS LOCKED" : "KEYS UNLOCKED";
+        PasswordStatusPillText.Text = locked ? "KEYS LOCKED" : "KEYS READY";
         PasswordStatusPillText.Foreground = (Brush)FindResource("GoldLightBrush");
+        KeysCrestIcon.Source = new BitmapImage(new Uri(locked
+            ? "pack://application:,,,/Assets/Images/ic_key_password_3d.png"
+            : "pack://application:,,,/Assets/Images/ic_key_unlocked_3d.png"));
+        KeysGoldAmbience.SetActive(locked);
         KeysVaultUnlockBtn.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         PasswordStatusText.Text = locked
             ? "Keys are locked while protection is on. Turn protection off to change them."
@@ -527,6 +531,7 @@ public partial class MainWindow : Window
         GoldAuraEllipse.BeginAnimation(OpacityProperty, opacityAnim);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+        HomeGoldAmbience.SetActive(true);
 
         // Exact Android LockButton animations: warm gold shadow + gentle float + 5s liquid-gold diagonal shine + expanding gold ring pulse
         LogoTileShadow.Opacity = 0.55;
@@ -565,6 +570,7 @@ public partial class MainWindow : Window
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
         GoldAuraScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         GoldAuraEllipse.Opacity = 0;
+        HomeGoldAmbience.SetActive(false);
 
         LogoTileShadow.Opacity = 0;
         LogoTileFloat.BeginAnimation(TranslateTransform.YProperty, null);

@@ -287,8 +287,8 @@ public sealed class ProcessBlockerWorker : BackgroundService
                 key.SetValue("DefaultImagesSetting", 1, RegistryValueKind.DWord);
                 key.DeleteSubKeyTree("ImagesAllowedForUrls", throwOnMissingSubKey: false);
 
-                // 3. Block ALL file downloads in Brave/Chrome/Edge (DownloadRestrictions = 3)
-                key.SetValue("DownloadRestrictions", safeOn ? 3 : 0, RegistryValueKind.DWord);
+                // 3. Keep DownloadRestrictions = 0 so whitelisted sites (e.g. Google Play Console) can download files normally!
+                key.SetValue("DownloadRestrictions", 0, RegistryValueKind.DWord);
                 // Ensure browser reloads policies cleanly on restart (don't stay stuck in background)
                 key.SetValue("BackgroundModeEnabled", 0, RegistryValueKind.DWord);
 
